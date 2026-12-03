@@ -22,5 +22,6 @@ export function getPageRoute(pathname: string, hash = ''): PageRoute {
 
 function findPageRoute(path: string): PageRoute | undefined {
   const normalized = `/${path.toLowerCase().replace(/^\/+|\/+$/g, '')}`;
-  return routes.find((route) => route === normalized);
+  const canonical = normalized.replace(/^\/conduit-bend\//, '/conduit-bending/');
+  return routes.find((route) => route === canonical);
 }

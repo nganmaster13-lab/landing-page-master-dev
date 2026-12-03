@@ -5,6 +5,21 @@
 [build.environment]
   NODE_VERSION = "22"
 
+[[redirects]]
+  from = "/conduit-bend/support"
+  to = "/conduit-bending/support/"
+  status = 301
+
+[[redirects]]
+  from = "/conduit-bend/policy"
+  to = "/conduit-bending/policy/"
+  status = 301
+
+[[redirects]]
+  from = "/conduit-bend/terms"
+  to = "/conduit-bending/terms/"
+  status = 301
+
 # Serve the Vite entry point for client-side routes such as /policy, /terms and /child-safety-standards.
 [[redirects]]
   from = "/*"

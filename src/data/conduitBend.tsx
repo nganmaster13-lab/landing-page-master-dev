@@ -2,7 +2,7 @@ import type { AppDocumentPage, LegalDocument } from '../types';
 
 const company = 'Master Dev';
 const contactEmail = 'nganmaster13@gmail.com';
-const privacyRoute = '/conduit-bend/policy';
+const privacyRoute = '/conduit-bending/policy';
 const linkClass = 'text-ink underline underline-offset-4 hover:text-accent';
 const emailLink = <a href={`mailto:${contactEmail}`} className={linkClass}>{contactEmail}</a>;
 const privacyLink = <a href={privacyRoute} className={linkClass}>Privacy Policy</a>;
@@ -155,7 +155,7 @@ const termsDocument: LegalDocument = {
 };
 
 export const conduitBendPages: AppDocumentPage[] = [
-  { label: 'Support', route: '/conduit-bend/support', title: 'Support', document: supportDocument },
+  { label: 'Support', route: '/conduit-bending/support', title: 'Support', document: supportDocument },
   { label: 'Privacy', route: privacyRoute, title: 'Privacy Policy', document: privacyDocument },
-  { label: 'Terms', route: '/conduit-bend/terms', title: 'Terms of Use', document: termsDocument },
+  { label: 'Terms', route: '/conduit-bending/terms', title: 'Terms of Use', document: termsDocument },
 ];
