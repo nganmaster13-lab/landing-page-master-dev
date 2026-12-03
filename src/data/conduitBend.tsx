@@ -137,7 +137,7 @@ const termsDocument: LegalDocument = {
             <a href="https://play.google.com/intl/en_us/about/play-terms/" className={linkClass}>Google Play Terms of Service</a>{' '}
             apply to use of Google Play and content obtained through it. These usage terms supplement the applicable store terms.
           </p>
-          <p>The app, its illustrations and reference materials remain subject to the rights of their respective owners. Open-source components retain their own licenses. Manufacturer names and model numbers identify tools and sources. Consult the manufacturer for compatibility, operating instructions and current specifications. External sites have their own terms.</p>
+          <p>The app, its illustrations and reference materials remain subject to the rights of their respective owners. Open-source components retain their own licenses. Manufacturer names and model numbers identify tools and sources. They are trademarks of their respective owners. Conduit Bending is not affiliated with, sponsored by or endorsed by any manufacturer it references. Consult the manufacturer for compatibility, operating instructions and current specifications. External sites have their own terms.</p>
         </>
       ),
     },
