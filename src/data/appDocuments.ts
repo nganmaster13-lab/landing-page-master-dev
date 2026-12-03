@@ -4,5 +4,5 @@ import { yesteroPages } from './yestero';
 
 export const appDocumentGroups: AppDocumentGroup[] = [
   { appName: 'Yestero', pages: yesteroPages },
-  { appName: 'Conduit Bend', pages: conduitBendPages },
+  { appName: 'Conduit Bending', pages: conduitBendPages },
 ];

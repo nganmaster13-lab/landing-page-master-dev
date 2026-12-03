@@ -34,7 +34,7 @@ const supportDocument: LegalDocument = {
       title: 'Offline use and privacy requests',
       content: (
         <>
-          <p>Calculators and bundled reference tables work offline without a Conduit Bend account. Store reviews, external references and email delivery need an internet connection. If your device has no email app set up, copy the address above and send your message from another device or a webmail service.</p>
+          <p>Calculators and bundled reference tables work offline without a Conduit Bending account. Store reviews, external references and email delivery need an internet connection. If your device has no email app set up, copy the address above and send your message from another device or a webmail service.</p>
           <p>To ask about, correct or delete support correspondence, email the address above with “Privacy request” in the subject. See the {privacyLink} for instructions on clearing data stored on your device and managing backups.</p>
         </>
       ),
@@ -47,7 +47,7 @@ const privacyDocument: LegalDocument = {
   contactEmail,
   lastUpdated: 'December 3, 2026',
   introduction: (
-    <>This policy explains how Conduit Bend for iOS and Android, its support email and its legal and support pages handle information. The developer identified on the app’s App Store or Google Play listing is responsible for Conduit Bend. For privacy questions and requests, email {emailLink}.</>
+    <>This policy explains how Conduit Bending for iOS and Android, its support email and its legal and support pages handle information. The developer identified on the app’s App Store or Google Play listing is responsible for Conduit Bending. For privacy questions and requests, email {emailLink}.</>
   ),
   sections: [
     {
@@ -55,7 +55,7 @@ const privacyDocument: LegalDocument = {
       title: 'Calculator inputs and local storage',
       content: (
         <>
-          <p>Conduit Bend processes bend measurements, angles, electrical inputs and tool searches on your device. The developer does not receive your inputs or results from the calculators. The app has no account registration, developer cloud sync, advertising or third-party analytics and crash-reporting SDKs. It does not track you across apps or websites or request access to your location, contacts, camera or microphone.</p>
+          <p>Conduit Bending processes bend measurements, angles, electrical inputs and tool searches on your device. The developer does not receive your inputs or results from the calculators. The app has no account registration, developer cloud sync, advertising or third-party analytics and crash-reporting SDKs. It does not track you across apps or websites or request access to your location, contacts, camera or microphone.</p>
           <p>The app keeps certain recent offset measurements and preferences in local app storage so that they are available when you return. These include your language, appearance, units, input method, selected bender and conduit, and display preferences. The app also stores whether you finished the introduction, a launch count used to time a store review prompt, and a local copy of its bundled bender reference data.</p>
         </>
       ),
@@ -86,7 +86,7 @@ const privacyDocument: LegalDocument = {
       title: 'Retention and deletion',
       content: (
         <>
-          <p>Local measurements and settings stay on your device until you replace them or remove the app’s data. On Android, open Settings, find Conduit Bend under Apps, and use Clear storage or Clear data. On iOS, choose Delete App to remove its local data. Offload App keeps that data. Your device settings determine whether a system backup can retain or restore a copy. Manage backup copies through your device or backup provider. The developer cannot access or erase this local data remotely.</p>
+          <p>Local measurements and settings stay on your device until you replace them or remove the app’s data. On Android, open Settings, find Conduit Bending under Apps, and use Clear storage or Clear data. On iOS, choose Delete App to remove its local data. Offload App keeps that data. Your device settings determine whether a system backup can retain or restore a copy. Manage backup copies through your device or backup provider. The developer cannot access or erase this local data remotely.</p>
           <p>We keep support correspondence while we resolve the request and any necessary follow-up. We delete it when it is no longer needed for those purposes, unless the law requires us to keep it. To ask for access, a correction or deletion, or to withdraw your permission for further follow-up, email {emailLink}. We may ask you to confirm the sender address to protect your correspondence. You can decline to send support information and still use the calculators and references.</p>
         </>
       ),
@@ -94,7 +94,7 @@ const privacyDocument: LegalDocument = {
     {
       id: 'changes-to-this-policy',
       title: 'Changes to this policy',
-      content: 'If our data practices change, we will update this policy, revise the date and make the current version available in the app’s settings and on the Conduit Bend website.',
+      content: 'If our data practices change, we will update this policy, revise the date and make the current version available in the app’s settings and on the Conduit Bending website.',
     },
   ],
 };
@@ -103,12 +103,12 @@ const termsDocument: LegalDocument = {
   company,
   contactEmail,
   lastUpdated: 'December 3, 2026',
-  introduction: 'These terms apply to Conduit Bend for iOS and Android. The publisher is the developer identified on the app listing in the store where you obtained the app. These terms cover your use of the calculators, diagrams and reference material.',
+  introduction: 'These terms apply to Conduit Bending for iOS and Android. The publisher is the developer identified on the app listing in the store where you obtained the app. These terms cover your use of the calculators, diagrams and reference material.',
   sections: [
     {
       id: 'what-conduit-bend-provides',
-      title: 'What Conduit Bend provides',
-      content: 'Conduit Bend is an offline planning and reference tool. The bending tools estimate marks and dimensions for offsets, rolling and parallel layouts, stub-ups, saddles and other supported bends. Obstacle Fit compares supported angles against the space and clearances you enter. The app also includes bender and conduit references, bend factors, AWG conversion, wire sizing, Ohm’s law and conduit fill. You can use these features without a Conduit Bend account, subscription or in-app purchase.',
+      title: 'What Conduit Bending provides',
+      content: 'Conduit Bending is an offline planning and reference tool. The bending tools estimate marks and dimensions for offsets, rolling and parallel layouts, stub-ups, saddles and other supported bends. Obstacle Fit compares supported angles against the space and clearances you enter. The app also includes bender and conduit references, bend factors, AWG conversion, wire sizing, Ohm’s law and conduit fill. You can use these features without a Conduit Bending account, subscription or in-app purchase.',
     },
     {
       id: 'check-bend-plans',
@@ -149,7 +149,7 @@ const termsDocument: LegalDocument = {
     {
       id: 'contact-and-changes-to-these-terms',
       title: 'Contact and changes to these terms',
-      content: <>Email {emailLink} with questions about these terms or to report an error. The {privacyLink} explains how we handle support messages. The current terms and revision date are available in the app’s settings and on the Conduit Bend website.</>,
+      content: <>Email {emailLink} with questions about these terms or to report an error. The {privacyLink} explains how we handle support messages. The current terms and revision date are available in the app’s settings and on the Conduit Bending website.</>,
     },
   ],
 };
