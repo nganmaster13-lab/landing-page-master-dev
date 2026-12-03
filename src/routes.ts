@@ -1,13 +1,12 @@
 import type { PageRoute } from './types';
+import { appDocumentGroups } from './data/appDocuments';
 
 const routes = [
   '/',
   '/policy',
   '/terms',
   '/child-safety-standards',
-  '/yestero/support',
-  '/yestero/policy',
-  '/yestero/terms',
+  ...appDocumentGroups.flatMap(({ pages }) => pages.map(({ route }) => route)),
 ] as const satisfies readonly PageRoute[];
 
 export function getPageRoute(pathname: string, hash = ''): PageRoute {

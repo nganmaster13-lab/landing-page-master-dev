@@ -1,4 +1,4 @@
-import { DocumentNavItem, LegalDocument } from '../types';
+import type { AppDocumentPage, LegalDocument } from '../types';
 
 export const yesteroSupportDocument: LegalDocument = {
   company: 'Master Dev',
@@ -241,10 +241,7 @@ Yestero does not access your location and does not add location information to y
   ],
 };
 
-export const yesteroPages: (DocumentNavItem & {
-  title: string;
-  document: LegalDocument;
-})[] = [
+export const yesteroPages: AppDocumentPage[] = [
   { label: 'Support', route: '/yestero/support', title: 'Support', document: yesteroSupportDocument },
   { label: 'Privacy', route: '/yestero/policy', title: 'Privacy Policy', document: yesteroPolicyDocument },
   { label: 'Terms', route: '/yestero/terms', title: 'Terms of Use', document: yesteroTermsDocument },

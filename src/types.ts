@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 export interface CompanyInfo {
   name: string;
   legalName: string;
@@ -69,7 +71,7 @@ export interface FAQItem {
 export interface PolicySection {
   id: string;
   title: string;
-  content: string;
+  content: ReactNode;
 }
 
 export interface LegalDocument {
@@ -77,13 +79,24 @@ export interface LegalDocument {
   effectiveDate?: string;
   company: string;
   contactEmail: string;
-  introduction: string;
+  introduction: ReactNode;
   sections: PolicySection[];
 }
 
 export interface DocumentNavItem {
   label: string;
   route: PageRoute;
+}
+
+export interface AppDocumentPage extends DocumentNavItem {
+  route: AppDocumentRoute;
+  title: string;
+  document: LegalDocument;
+}
+
+export interface AppDocumentGroup {
+  appName: string;
+  pages: AppDocumentPage[];
 }
 
 export interface DatabaseSchema {
@@ -98,11 +111,11 @@ export interface DatabaseSchema {
   childSafetyStandardsDocument: LegalDocument;
 }
 
+type AppDocumentRoute = `/${'yestero' | 'conduit-bend'}/${'support' | 'policy' | 'terms'}`;
+
 export type PageRoute =
   | "/"
   | "/policy"
   | "/terms"
   | "/child-safety-standards"
-  | "/yestero/support"
-  | "/yestero/policy"
-  | "/yestero/terms";
+  | AppDocumentRoute;

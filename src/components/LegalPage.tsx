@@ -107,7 +107,9 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             {doc.sections.map((section) => (
               <section key={section.id} id={section.id} className="mt-12 scroll-mt-24">
                 <h2 className="text-xl font-medium">{section.title}</h2>
-                <div className="mt-3 text-muted leading-relaxed whitespace-pre-line">{section.content}</div>
+                <div className="mt-3 space-y-4 text-muted leading-relaxed whitespace-pre-line">
+                  {section.content}
+                </div>
               </section>
             ))}
 

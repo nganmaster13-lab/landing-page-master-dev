@@ -12,13 +12,19 @@ import { FAQSection } from './components/FAQSection';
 import { ContactSection } from './components/ContactSection';
 import { LegalPage } from './components/LegalPage';
 import { Footer } from './components/Footer';
-import { yesteroPages } from './data/yestero';
+import { appDocumentGroups } from './data/appDocuments';
 import { getPageRoute } from './routes';
 
 export default function App({ initialRoute }: { initialRoute: PageRoute }) {
   const [currentRoute, setCurrentRoute] = useState(initialRoute);
   const reduceMotion = useReducedMotion();
-  const yesteroPage = yesteroPages.find((page) => page.route === currentRoute);
+  const appDocuments = appDocumentGroups.find(({ pages }) =>
+    pages.some((page) => page.route === currentRoute)
+  );
+  const appPage = appDocuments?.pages.find((page) => page.route === currentRoute);
+  const pageTitle = appDocuments && appPage
+    ? `${appDocuments.appName} ${appPage.title}`
+    : 'Master Dev - Mobile App Studio';
 
   useEffect(() => {
     const handleLocationChange = () => {
@@ -38,8 +44,8 @@ export default function App({ initialRoute }: { initialRoute: PageRoute }) {
   }, [currentRoute]);
 
   useEffect(() => {
-    document.title = yesteroPage ? `Yestero ${yesteroPage.title}` : 'Master Dev - Mobile App Studio';
-  }, [yesteroPage]);
+    document.title = pageTitle;
+  }, [pageTitle]);
 
   const navigate = (route: PageRoute) => {
     setCurrentRoute(route);
@@ -64,7 +70,7 @@ export default function App({ initialRoute }: { initialRoute: PageRoute }) {
 
   return (
     <div className="min-h-screen bg-paper text-ink flex flex-col">
-      <Navbar currentRoute={currentRoute} navigate={navigate} scrollToSection={scrollToSection} />
+      <Navbar isAppDocument={!!appPage} navigate={navigate} scrollToSection={scrollToSection} />
 
       <main className="flex-1 overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>
@@ -102,12 +108,12 @@ export default function App({ initialRoute }: { initialRoute: PageRoute }) {
               />
             )}
 
-            {yesteroPage && (
+            {appDocuments && appPage && (
               <LegalPage
-                title={yesteroPage.title}
-                eyebrow="Yestero"
-                document={yesteroPage.document}
-                documentNav={yesteroPages}
+                title={appPage.title}
+                eyebrow={appDocuments.appName}
+                document={appPage.document}
+                documentNav={appDocuments.pages}
                 currentRoute={currentRoute}
                 navigate={navigate}
               />
@@ -116,7 +122,7 @@ export default function App({ initialRoute }: { initialRoute: PageRoute }) {
         </AnimatePresence>
       </main>
 
-      <Footer currentRoute={currentRoute} navigate={navigate} scrollToSection={scrollToSection} />
+      <Footer appDocuments={appDocuments} navigate={navigate} scrollToSection={scrollToSection} />
     </div>
   );
 }

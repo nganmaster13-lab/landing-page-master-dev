@@ -1,20 +1,30 @@
 import React from 'react';
 import db from '../data/db.json';
 import { appsSection } from '../config';
-import { AppProduct, PageRoute } from '../types';
+import { AppDocumentGroup, AppProduct, PageRoute } from '../types';
 import { Reveal } from './Reveal';
 
 const products = db.products as AppProduct[];
+const studioLinks: { route: PageRoute; label: string }[] = [
+  { route: '/policy', label: 'Privacy Policy' },
+  { route: '/terms', label: 'Terms of Service' },
+  { route: '/child-safety-standards', label: 'Child Safety Standards' },
+];
 
 interface FooterProps {
-  currentRoute: PageRoute;
+  appDocuments?: AppDocumentGroup;
   navigate: (route: PageRoute) => void;
   scrollToSection: (id: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ currentRoute, navigate, scrollToSection }) => {
+export const Footer: React.FC<FooterProps> = ({ appDocuments, navigate, scrollToSection }) => {
   const year = new Date().getFullYear();
-  const isYesteroRoute = currentRoute.startsWith('/yestero/');
+  const documentLinks = appDocuments
+    ? appDocuments.pages.map(({ route, title }) => ({
+        route,
+        label: `${appDocuments.appName} ${title}`,
+      }))
+    : studioLinks;
 
   const nav = (e: React.MouseEvent, route: PageRoute) => {
     e.preventDefault();
@@ -30,7 +40,7 @@ export const Footer: React.FC<FooterProps> = ({ currentRoute, navigate, scrollTo
 
   return (
     <footer className="border-t border-line text-sm text-muted">
-      <Reveal className="max-w-6xl mx-auto px-5 sm:px-8 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4" distance={16} animateOnEnter={!isYesteroRoute}>
+      <Reveal className="max-w-6xl mx-auto px-5 sm:px-8 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4" distance={16} animateOnEnter={!appDocuments}>
         <div className="lg:col-span-2">
           <div className="flex items-center gap-3">
             <img
@@ -84,46 +94,13 @@ export const Footer: React.FC<FooterProps> = ({ currentRoute, navigate, scrollTo
         </div>
 
         <ul className="space-y-2">
-          {isYesteroRoute && (
-            <li>
-              <a
-                href="/yestero/support"
-                onClick={(e) => nav(e, '/yestero/support')}
-                className={linkClass}
-              >
-                Yestero Support
+          {documentLinks.map(({ route, label }) => (
+            <li key={route}>
+              <a href={route} onClick={(e) => nav(e, route)} className={linkClass}>
+                {label}
               </a>
             </li>
-          )}
-          <li>
-            <a
-              href={isYesteroRoute ? '/yestero/policy' : '/policy'}
-              onClick={(e) => nav(e, isYesteroRoute ? '/yestero/policy' : '/policy')}
-              className={linkClass}
-            >
-              {isYesteroRoute ? 'Yestero Privacy Policy' : 'Privacy Policy'}
-            </a>
-          </li>
-          <li>
-            <a
-              href={isYesteroRoute ? '/yestero/terms' : '/terms'}
-              onClick={(e) => nav(e, isYesteroRoute ? '/yestero/terms' : '/terms')}
-              className={linkClass}
-            >
-              {isYesteroRoute ? 'Yestero Terms of Use' : 'Terms of Service'}
-            </a>
-          </li>
-          {!isYesteroRoute && (
-            <li>
-              <a
-                href="/child-safety-standards"
-                onClick={(e) => nav(e, '/child-safety-standards')}
-                className={linkClass}
-              >
-                Child Safety Standards
-              </a>
-            </li>
-          )}
+          ))}
           <li>
             <a href="#contact" onClick={(e) => section(e, 'contact')} className={linkClass}>
               Contact
@@ -132,7 +109,7 @@ export const Footer: React.FC<FooterProps> = ({ currentRoute, navigate, scrollTo
         </ul>
       </Reveal>
 
-      <Reveal className="max-w-6xl mx-auto px-5 sm:px-8 pb-10 text-xs leading-relaxed space-y-2" delay={0.06} distance={12} animateOnEnter={!isYesteroRoute}>
+      <Reveal className="max-w-6xl mx-auto px-5 sm:px-8 pb-10 text-xs leading-relaxed space-y-2" delay={0.06} distance={12} animateOnEnter={!appDocuments}>
         <p>
           © {year} {db.company.legalName}
         </p>
