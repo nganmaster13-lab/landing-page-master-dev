@@ -1,6 +1,6 @@
 import type { AppDocumentPage, LegalDocument } from '../types';
 
-const contactEmail = 'nnganmaster13@gmail.com';
+const contactEmail = 'nganmaster13@gmail.com';
 const privacyRoute = '/star-finder/policy';
 const linkClass = 'text-ink underline underline-offset-4 hover:text-accent';
 const emailLink = <a href={`mailto:${contactEmail}`} className={linkClass}>{contactEmail}</a>;
