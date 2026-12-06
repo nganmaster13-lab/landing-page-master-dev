@@ -111,7 +111,7 @@ export interface DatabaseSchema {
   childSafetyStandardsDocument: LegalDocument;
 }
 
-type AppDocumentRoute = `/${'yestero' | 'conduit-bending'}/${'support' | 'policy' | 'terms'}`;
+type AppDocumentRoute = `/${'yestero' | 'conduit-bending' | 'star-finder'}/${'support' | 'policy' | 'terms'}`;
 
 export type PageRoute =
   | "/"
