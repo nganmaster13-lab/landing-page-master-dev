@@ -15,20 +15,57 @@ import { Footer } from './components/Footer';
 import { appDocumentGroups } from './data/appDocuments';
 import { getPageRoute } from './routes';
 
+type DocumentLanguage = 'en' | 'vi';
+
+function rememberPottoLanguage(language: DocumentLanguage) {
+  try {
+    window.localStorage.setItem('potto-lang', language);
+  } catch {
+    // Language selection also works without persistent storage.
+  }
+}
+
+function getPottoLanguage(): DocumentLanguage {
+  const requested = new URLSearchParams(window.location.search).get('lang');
+  if (requested === 'en' || requested === 'vi') {
+    rememberPottoLanguage(requested);
+    return requested;
+  }
+  try {
+    const preference = window.localStorage.getItem('potto-lang');
+    if (preference === 'en' || preference === 'vi') return preference;
+  } catch {
+    // Language is still selectable when browser storage is unavailable.
+  }
+  return navigator.language.toLowerCase().startsWith('vi') ? 'vi' : 'en';
+}
+
 export default function App({ initialRoute }: { initialRoute: PageRoute }) {
   const [currentRoute, setCurrentRoute] = useState(initialRoute);
+  const [documentLanguage, setDocumentLanguage] = useState<DocumentLanguage>('en');
   const reduceMotion = useReducedMotion();
   const appDocuments = appDocumentGroups.find(({ pages }) =>
     pages.some((page) => page.route === currentRoute)
   );
   const appPage = appDocuments?.pages.find((page) => page.route === currentRoute);
-  const pageTitle = appDocuments && appPage
-    ? `${appDocuments.appName} ${appPage.title}`
+  const hasVietnamese = !!appPage?.vietnamese;
+  const localizedPage = documentLanguage === 'vi' ? appPage?.vietnamese ?? appPage : appPage;
+  const pageTitle = appDocuments && localizedPage
+    ? `${appDocuments.appName} ${localizedPage.title}`
     : 'Master Dev - Mobile App Studio';
+
+  useEffect(() => {
+    if (hasVietnamese) setDocumentLanguage(getPottoLanguage());
+  }, [hasVietnamese]);
 
   useEffect(() => {
     const handleLocationChange = () => {
       const route = getPageRoute(window.location.pathname, window.location.hash);
+      const language = new URLSearchParams(window.location.search).get('lang');
+      if (route.startsWith('/potto') && (language === 'en' || language === 'vi')) {
+        setDocumentLanguage(language);
+        rememberPottoLanguage(language);
+      }
       if (route !== currentRoute) {
         setCurrentRoute(route);
         window.scrollTo({ top: 0 });
@@ -46,6 +83,20 @@ export default function App({ initialRoute }: { initialRoute: PageRoute }) {
   useEffect(() => {
     document.title = pageTitle;
   }, [pageTitle]);
+
+  const selectDocumentLanguage = (language: DocumentLanguage) => {
+    setDocumentLanguage(language);
+    rememberPottoLanguage(language);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('lang')) {
+      url.searchParams.set('lang', language);
+      try {
+        window.history.replaceState(window.history.state, '', url);
+      } catch {
+        // Embedded previews may restrict history updates.
+      }
+    }
+  };
 
   const navigate = (route: PageRoute) => {
     setCurrentRoute(route);
@@ -108,14 +159,19 @@ export default function App({ initialRoute }: { initialRoute: PageRoute }) {
               />
             )}
 
-            {appDocuments && appPage && (
+            {appDocuments && localizedPage && (
               <LegalPage
-                title={appPage.title}
+                title={localizedPage.title}
                 eyebrow={appDocuments.appName}
-                document={appPage.document}
-                documentNav={appDocuments.pages}
+                document={localizedPage.document}
+                documentNav={appDocuments.pages.map((page) => ({
+                  route: page.route,
+                  label: documentLanguage === 'vi' ? page.vietnamese?.label ?? page.label : page.label,
+                }))}
                 currentRoute={currentRoute}
                 navigate={navigate}
+                language={hasVietnamese ? documentLanguage : undefined}
+                onLanguageChange={hasVietnamese ? selectDocumentLanguage : undefined}
               />
             )}
           </motion.div>

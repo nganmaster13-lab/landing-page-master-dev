@@ -92,6 +92,7 @@ export interface AppDocumentPage extends DocumentNavItem {
   route: AppDocumentRoute;
   title: string;
   document: LegalDocument;
+  vietnamese?: Pick<AppDocumentPage, 'label' | 'title' | 'document'>;
 }
 
 export interface AppDocumentGroup {
@@ -111,7 +112,9 @@ export interface DatabaseSchema {
   childSafetyStandardsDocument: LegalDocument;
 }
 
-type AppDocumentRoute = `/${'yestero' | 'conduit-bending' | 'star-finder'}/${'support' | 'policy' | 'terms'}`;
+type AppDocumentRoute =
+  | '/potto'
+  | `/${'yestero' | 'conduit-bending' | 'star-finder' | 'potto'}/${'support' | 'policy' | 'terms'}`;
 
 export type PageRoute =
   | "/"
