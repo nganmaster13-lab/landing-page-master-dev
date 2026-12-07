@@ -13,7 +13,7 @@ const stores = [
   {
     key: 'googlePlay',
     config: db.stores.googlePlay,
-    blurb: 'TV Remote for Android, available from its official store listing.',
+    blurb: 'Browse our Android apps on Google Play.',
   },
 ].filter(({ config }) => config.isConfigured);
 

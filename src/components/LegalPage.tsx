@@ -11,8 +11,6 @@ interface LegalPageProps {
   currentRoute?: PageRoute;
   eyebrow?: string;
   documentNav?: DocumentNavItem[];
-  language?: 'en' | 'vi';
-  onLanguageChange?: (language: 'en' | 'vi') => void;
 }
 
 export const LegalPage: React.FC<LegalPageProps> = ({
@@ -22,18 +20,15 @@ export const LegalPage: React.FC<LegalPageProps> = ({
   currentRoute,
   eyebrow,
   documentNav,
-  language,
-  onLanguageChange,
 }) => {
   const reduceMotion = useReducedMotion();
-  const isVietnamese = language === 'vi';
   const dateParts = [
-    doc.lastUpdated ? `${isVietnamese ? 'Cập nhật lần cuối:' : 'Last updated'} ${doc.lastUpdated}` : null,
-    doc.effectiveDate ? `${isVietnamese ? 'Có hiệu lực:' : 'Effective'} ${doc.effectiveDate}` : null,
+    doc.lastUpdated ? `Last updated ${doc.lastUpdated}` : null,
+    doc.effectiveDate ? `Effective ${doc.effectiveDate}` : null,
   ].filter(Boolean);
 
   return (
-    <article className="pt-32 pb-24" lang={language}>
+    <article className="pt-32 pb-24">
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="no-print flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <a
@@ -45,7 +40,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             className="inline-flex w-fit items-center gap-2 text-sm text-muted hover:text-ink transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            {isVietnamese ? 'Quay về Master Dev' : 'Back to Master Dev'}
+            Back to Master Dev
           </a>
 
           {documentNav && documentNav.length > 0 && (
@@ -91,27 +86,11 @@ export const LegalPage: React.FC<LegalPageProps> = ({
           )}
           <h1 className="font-serif text-5xl sm:text-7xl tracking-tight">{title}</h1>
           {dateParts.length > 0 && <p className="mt-4 text-sm text-muted">{dateParts.join(' · ')}</p>}
-          {onLanguageChange && (
-            <div className="no-print mt-6 flex w-fit rounded-full border border-line p-1 text-sm" role="group" aria-label={isVietnamese ? 'Ngôn ngữ' : 'Language'}>
-              {(['en', 'vi'] as const).map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  lang={option}
-                  aria-pressed={language === option}
-                  onClick={() => onLanguageChange(option)}
-                  className={`rounded-full px-3 py-1.5 transition-colors ${language === option ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`}
-                >
-                  {option === 'vi' ? 'Tiếng Việt' : 'English'}
-                </button>
-              ))}
-            </div>
-          )}
         </motion.header>
 
         <div className={`mt-12 grid gap-12 ${doc.sections.length > 0 ? 'lg:grid-cols-[14rem_minmax(0,1fr)]' : ''}`}>
           {doc.sections.length > 0 && (
-            <nav className="no-print hidden lg:block" aria-label={isVietnamese ? 'Mục lục' : 'Contents'}>
+            <nav className="no-print hidden lg:block" aria-label="Contents">
               <ul className="sticky top-24 space-y-2 text-sm text-muted">
                 {doc.sections.map((section) => (
                   <li key={section.id}>
@@ -137,7 +116,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             ))}
 
             <p className="mt-16 pt-8 border-t border-line text-muted">
-              {isVietnamese ? 'Bạn có câu hỏi về tài liệu này? Email ' : 'Questions about this document? Email '}
+              Questions about this document? Email{' '}
               <a href={`mailto:${doc.contactEmail}`} className="text-ink underline underline-offset-4">
                 {doc.contactEmail}
               </a>

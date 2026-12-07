@@ -4,7 +4,7 @@
     "legalName": "Master Dev Mobile Technologies",
     "badge": "Independent app studio",
     "tagline": "Small, well-made apps for everyday devices.",
-    "subtagline": "We design, build and look after our own apps on Google Play — no ads for the sake of ads, no data we don’t need.",
+    "subtagline": "We design, build and maintain our own apps for iPhone, iPad and Android.",
     "email": "nganmaster13@gmail.com",
     "location": "Remote team",
     "founded": "2021",
@@ -14,9 +14,9 @@
     "appStore": {
       "name": "Apple App Store",
       "shortName": "App Store",
-      "url": "https://apps.apple.com/developer/master-dev/id000000000",
-      "isConfigured": false,
-      "placeholderNote": "Replace with your official Apple Developer account URL",
+      "url": "https://apps.apple.com/us/developer/thanh-ngan-phan/id6815890178",
+      "isConfigured": true,
+      "placeholderNote": "",
       "badgeLabel": "Download on the",
       "storePlatform": "iOS & iPadOS"
     },
@@ -34,25 +34,25 @@
     {
       "id": "apps",
       "label": "Published applications",
-      "value": "2",
+      "value": "6",
       "subtext": "Available now"
     },
     {
       "id": "platform",
-      "label": "Current platform",
-      "value": "Android",
+      "label": "Platforms",
+      "value": "iOS & Android",
       "subtext": "Phones and tablets"
     },
     {
       "id": "store",
-      "label": "Official store",
-      "value": "Google Play",
+      "label": "App Store & Google Play",
+      "value": "2 stores",
       "subtext": "Direct, verified download"
     },
     {
       "id": "latest-release",
       "label": "Latest release",
-      "value": "Nov 2026",
+      "value": "Dec 2026",
       "subtext": "Version 1.0.0"
     }
   ],
@@ -102,6 +102,94 @@
       "googlePlayUrl": "https://play.google.com/store/apps/details?id=com.nganmaster13.followbeacon",
       "version": "1.0.0",
       "updatedOn": "November 4, 2026"
+    },
+    {
+      "id": "star-finder",
+      "name": "Star Finder: Constellation Map",
+      "tagline": "Explore the night sky, find constellations and plan your next stargazing session.",
+      "category": "Education",
+      "platforms": ["iPhone", "iPad"],
+      "accentColor": "#308b84",
+      "isFlagship": false,
+      "icon": "/apps/star-finder/icon.webp",
+      "coverImage": "/apps/star-finder/cover.webp",
+      "screenshot": "/apps/star-finder/preview.webp",
+      "description": "Star Finder is a sky atlas and observation planner. Explore a sky chart for your location, overlay it on your camera view and record what you spot in your field journal.",
+      "highlights": [
+        "Identify stars, planets and all 88 constellations",
+        "See rise and set times and plan when to observe",
+        "Find visible International Space Station passes",
+        "Plan shared observations from two different locations"
+      ],
+      "appStoreUrl": "https://apps.apple.com/us/app/star-finder-constellation-map/id6840843803",
+      "version": "1.0.0",
+      "updatedOn": "December 7, 2026"
+    },
+    {
+      "id": "conduit-bending",
+      "name": "Conduit Bending: EMT Pipe Calc",
+      "tagline": "Plan conduit bends, compare clearances and calculate bend marks in the field.",
+      "category": "Utilities",
+      "platforms": ["iPhone", "iPad"],
+      "accentColor": "#ed8a3a",
+      "isFlagship": false,
+      "icon": "/apps/conduit-bending/icon.webp",
+      "coverImage": "/apps/conduit-bending/cover.webp",
+      "screenshot": "/apps/conduit-bending/preview.webp",
+      "description": "Turn field measurements into bend marks, check whether your layout clears an obstacle, and consult electrical reference tables. The calculators work offline.",
+      "highlights": [
+        "Compare bend angles and clearance around obstacles",
+        "Lay out offsets, saddles and stub-ups with diagrams",
+        "Look up EMT, IMC and RMC conduit dimensions",
+        "Check conduit fill and convert AWG sizes"
+      ],
+      "appStoreUrl": "https://apps.apple.com/us/app/conduit-bending-emt-pipe-calc/id6840844109",
+      "version": "1.0.0",
+      "updatedOn": "December 4, 2026"
+    },
+    {
+      "id": "yestero",
+      "name": "Yestero: Film & Digicam Camera",
+      "tagline": "Shoot with vintage film and digital camera styles, then develop and share your rolls.",
+      "category": "Photo & Video",
+      "platforms": ["iPhone", "iPad"],
+      "accentColor": "#ce8542",
+      "isFlagship": false,
+      "icon": "/apps/yestero/icon.webp",
+      "coverImage": "/apps/yestero/cover.webp",
+      "screenshot": "/apps/yestero/preview.webp",
+      "description": "Yestero brings film-inspired and early digital camera controls to your iPhone or iPad. Explore guided photo stories, experiment with different camera bodies and restyle photos with on-device processing.",
+      "highlights": [
+        "Choose from film, CCD and other vintage camera styles",
+        "Create guided five-frame stories with Story Roll",
+        "Simulate film development or develop a roll instantly",
+        "Restyle batches of photos on your device in Studio"
+      ],
+      "appStoreUrl": "https://apps.apple.com/us/app/yestero-film-digicam-camera/id6838170737",
+      "version": "1.0.1",
+      "updatedOn": "November 28, 2026"
+    },
+    {
+      "id": "setup-speaker",
+      "name": "SetupSpeaker",
+      "tagline": "Manage compatible Bluetooth speakers and play music from your Android device.",
+      "category": "Tools",
+      "downloads": "10+",
+      "platforms": ["Android"],
+      "accentColor": "#7653db",
+      "isFlagship": false,
+      "icon": "/apps/setup-speaker/icon.webp",
+      "coverImage": "/apps/setup-speaker/cover.webp",
+      "description": "SetupSpeaker combines Bluetooth speaker controls, music playback and audio tools. Browse music on Audius or listen to tracks stored on your device.",
+      "highlights": [
+        "Connect to and manage compatible Bluetooth speakers",
+        "Adjust audio with an equalizer and use the live microphone",
+        "Manage the playback queue, shuffle and repeat",
+        "Control playback from the app or Android media notifications"
+      ],
+      "googlePlayUrl": "https://play.google.com/store/apps/details?id=com.nganmaster13.setupspeaker",
+      "version": "1.0.0",
+      "updatedOn": "November 25, 2026"
     }
   ],
   "pillars": [
@@ -129,7 +217,7 @@
   "faq": [
     {
       "question": "Where can I download your apps?",
-      "answer": "LG TV Remote and Reports Unfollowers Followers are available from their official Google Play Store (CH Play) listings for Android. Use the Google Play button on each app card to open its verified listing."
+      "answer": "Each app card links directly to its official Apple App Store or Google Play listing. Check the app card for supported platforms."
     },
     {
       "question": "How do you handle user data and privacy?",

@@ -1,8 +1,10 @@
 import React from 'react';
 import db from '../data/db.json';
 import { appsSection } from '../config';
+import { appLegalDirectory } from '../data/appDocuments';
 import { AppDocumentGroup, AppProduct, PageRoute } from '../types';
 import { Reveal } from './Reveal';
+import { AppLegalLinks } from './AppLegalLinks';
 
 const products = db.products as AppProduct[];
 const studioLinks: { route: PageRoute; label: string }[] = [
@@ -13,18 +15,19 @@ const studioLinks: { route: PageRoute; label: string }[] = [
 
 interface FooterProps {
   appDocuments?: AppDocumentGroup;
+  showAppDirectory: boolean;
   navigate: (route: PageRoute) => void;
   scrollToSection: (id: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ appDocuments, navigate, scrollToSection }) => {
+export const Footer: React.FC<FooterProps> = ({ appDocuments, showAppDirectory, navigate, scrollToSection }) => {
   const year = new Date().getFullYear();
   const documentLinks = appDocuments
     ? appDocuments.pages.map(({ route, title }) => ({
         route,
         label: `${appDocuments.appName} ${title}`,
       }))
-    : studioLinks;
+    : studioLinks.filter(({ route }) => !showAppDirectory || route !== '/child-safety-standards');
 
   const nav = (e: React.MouseEvent, route: PageRoute) => {
     e.preventDefault();
@@ -108,6 +111,22 @@ export const Footer: React.FC<FooterProps> = ({ appDocuments, navigate, scrollTo
           </li>
         </ul>
       </Reveal>
+
+      {showAppDirectory && (
+        <nav aria-label="App legal and support" className="max-w-6xl mx-auto px-5 sm:px-8 pb-10">
+          <div className="border-t border-line pt-8">
+            <h2 className="mb-5 text-base font-medium text-ink">App legal &amp; support</h2>
+            <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+              {appLegalDirectory.map(({ appId, appName, links }) => (
+                <li key={appId}>
+                  <p className="font-medium text-ink">{appName}</p>
+                  <AppLegalLinks links={links} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+      )}
 
       <Reveal className="max-w-6xl mx-auto px-5 sm:px-8 pb-10 text-xs leading-relaxed space-y-2" delay={0.06} distance={12} animateOnEnter={!appDocuments}>
         <p>

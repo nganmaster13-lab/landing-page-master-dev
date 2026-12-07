@@ -41,7 +41,7 @@ export interface AppProduct {
   category: string;
   rating?: number;
   reviewsCount?: string;
-  downloads: string;
+  downloads?: string;
   platforms: string[];
   accentColor: string;
   isFlagship: boolean;
@@ -92,10 +92,10 @@ export interface AppDocumentPage extends DocumentNavItem {
   route: AppDocumentRoute;
   title: string;
   document: LegalDocument;
-  vietnamese?: Pick<AppDocumentPage, 'label' | 'title' | 'document'>;
 }
 
 export interface AppDocumentGroup {
+  appId: string;
   appName: string;
   pages: AppDocumentPage[];
 }

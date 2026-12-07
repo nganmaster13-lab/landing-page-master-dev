@@ -15,7 +15,7 @@ export const StoreBadges: React.FC = () => {
           href={db.stores.appStore.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Download on the App Store"
+          aria-label="Browse our apps on the App Store"
           className={badgeClass}
           whileHover={reduceMotion ? undefined : { y: -3, scale: 1.015 }}
           whileTap={reduceMotion ? undefined : { scale: 0.98 }}
@@ -36,7 +36,7 @@ export const StoreBadges: React.FC = () => {
           href={db.stores.googlePlay.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Get TV Remote on Google Play"
+          aria-label="Browse our apps on Google Play"
           className={badgeClass}
           whileHover={reduceMotion ? undefined : { y: -3, scale: 1.015 }}
           whileTap={reduceMotion ? undefined : { scale: 0.98 }}

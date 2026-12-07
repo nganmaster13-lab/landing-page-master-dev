@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import db from '../data/db.json';
+import { appLegalDirectory } from '../data/appDocuments';
 import { AppProduct } from '../types';
 import { ArrowUpRight, Star, X } from 'lucide-react';
+import { AppLegalLinks } from './AppLegalLinks';
 
 const products = db.products as AppProduct[];
 
@@ -13,6 +15,17 @@ const categories = [
     label: category,
   })),
 ];
+
+function ProductLegalLinks({ app }: { app: AppProduct }) {
+  const documents = appLegalDirectory.find(({ appId }) => appId === app.id);
+  if (!documents) return null;
+
+  return (
+    <nav aria-label={`${app.name} legal and support`} className="mt-4 border-t border-line pt-2">
+      <AppLegalLinks links={documents.links} />
+    </nav>
+  );
+}
 
 const StoreLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => (
   <a
@@ -112,6 +125,7 @@ export const ProductSection: React.FC = () => {
                   <motion.img
                     src={app.coverImage}
                     alt=""
+                    loading="lazy"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                     whileHover={reduceMotion ? undefined : { scale: 1.035 }}
@@ -134,11 +148,11 @@ export const ProductSection: React.FC = () => {
                         <Star className="w-3.5 h-3.5 fill-current" />
                         {app.rating}
                       </span>
-                    ) : (
+                    ) : app.downloads ? (
                       <span className="text-sm text-muted shrink-0">{app.downloads} installs</span>
-                    )}
+                    ) : null}
                   </div>
-                  <p className="text-sm text-muted">{app.category}</p>
+                  <p className="text-sm text-muted">{app.category} · {app.platforms.join(', ')}</p>
                 </div>
                 </div>
 
@@ -155,6 +169,7 @@ export const ProductSection: React.FC = () => {
                     Details
                   </button>
                 </div>
+                <ProductLegalLinks app={app} />
               </motion.article>
             ))}
           </AnimatePresence>
@@ -204,12 +219,14 @@ export const ProductSection: React.FC = () => {
               </div>
             </div>
 
-            <dl className="mt-6 grid grid-cols-3 border-y border-line text-sm">
-              <div className="py-3">
-                <dt className="text-muted">Installs</dt>
-                <dd>{activeApp.downloads}</dd>
-              </div>
-              <div className="py-3 border-l border-line pl-4">
+            <dl className={`mt-6 grid border-y border-line text-sm ${activeApp.downloads ? 'grid-cols-3' : 'grid-cols-2'}`}>
+              {activeApp.downloads && (
+                <div className="py-3">
+                  <dt className="text-muted">Installs</dt>
+                  <dd>{activeApp.downloads}</dd>
+                </div>
+              )}
+              <div className={`py-3 ${activeApp.downloads ? 'border-l border-line pl-4' : ''}`}>
                 <dt className="text-muted">Version</dt>
                 <dd>{activeApp.version ?? '—'}</dd>
               </div>
@@ -260,6 +277,7 @@ export const ProductSection: React.FC = () => {
                 </a>
               )}
             </div>
+            <ProductLegalLinks app={activeApp} />
             </motion.div>
           </motion.div>
         )}
