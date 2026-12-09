@@ -1,6 +1,7 @@
 import type { AppDocumentGroup, DocumentNavItem } from '../types';
 import { conduitBendPages } from './conduitBend';
 import { pottoPages } from './potto';
+import { speakerRemotePages } from './speakerRemote';
 import { starFinderPages } from './starFinder';
 import { yesteroPages } from './yestero';
 
@@ -9,6 +10,7 @@ export const appDocumentGroups: AppDocumentGroup[] = [
   { appId: 'conduit-bending', appName: 'Conduit Bending', pages: conduitBendPages },
   { appId: 'star-finder', appName: 'Star Finder', pages: starFinderPages },
   { appId: 'potto', appName: 'Potto', pages: pottoPages },
+  { appId: 'setup-speaker', appName: 'Speaker Remote for Sonos S1 S2', pages: speakerRemotePages },
 ];
 
 export const appLegalDirectory: { appId: string; appName: string; links: DocumentNavItem[] }[] = [

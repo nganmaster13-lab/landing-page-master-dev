@@ -114,7 +114,7 @@ export interface DatabaseSchema {
 
 type AppDocumentRoute =
   | '/potto'
-  | `/${'yestero' | 'conduit-bending' | 'star-finder' | 'potto'}/${'support' | 'policy' | 'terms'}`;
+  | `/${'yestero' | 'conduit-bending' | 'star-finder' | 'potto' | 'speaker-remote'}/${'support' | 'policy' | 'terms'}`;
 
 export type PageRoute =
   | "/"
