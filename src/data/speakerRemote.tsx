@@ -13,7 +13,7 @@ const applicationDetails = (
 const policyDocument: LegalDocument = {
   company: 'Master Dev',
   contactEmail,
-  lastUpdated: 'December 9, 2026',
+  lastUpdated: 'December 10, 2026',
   introduction: applicationDetails,
   sections: [
     {
@@ -36,7 +36,6 @@ const policyDocument: LegalDocument = {
             <li><strong>Imported Audio Files &amp; Voice Memos:</strong> Audio files you import from your device's file picker and voice memos recorded on iPhone (<code>Recordings/</code> folder) are stored locally inside the App's private storage directory. They are never uploaded to our servers.</li>
             <li><strong>App Preferences &amp; Organization:</strong> Custom speaker room names and each room's optional sound profile (equalizer, balance and crossfade applied when that speaker connects), playlists, favorite track IDs, recent search queries, equalizer settings, stereo balance, crossfade duration, theme (Dark/Light), language (one of 15 supported languages), and onboarding completion status are stored locally in device preferences (<code>SharedPreferences</code> / <code>UserDefaults</code>).</li>
             <li><strong>Speaker Sound Check tones:</strong> Test tones are generated on your device and written as short temporary audio files to the system temporary folder so they can be played. They contain no personal data and are never uploaded.</li>
-            <li><strong>Diagnostic log:</strong> The App keeps a text log of what it does with your speakers (Wi-Fi speaker search and commands, Bluetooth events and errors) in its private storage, capped at about 1 MB. It can include speaker and room names, addresses on your home network and track titles. It never leaves your device unless you tap <strong>Settings &rarr; Diagnostic log &rarr; Share log file</strong> (or <strong>Copy log</strong>) and send it yourself. <strong>Clear log</strong> deletes it; uninstalling the App removes it.</li>
             <li><strong>Deletion:</strong> You can delete individual tracks, recordings, playlists, room names, room sound profiles, or recent searches inside the App at any time, or remove all local data by uninstalling the App.</li>
           </ul>
         </>
@@ -243,7 +242,7 @@ const supportDocument: LegalDocument = {
       id: 'contact-us',
       title: "Contact Us",
       content: (
-        <p>Need help, found a bug, or want to report a licensing issue? Email {contactLink} with your device model, OS version, and a short description of the issue. For speaker problems, run <strong>Settings &rarr; Self-test</strong> first (about 2 minutes; it briefly plays, pauses and adjusts your Wi-Fi speaker, then restores its settings), then attach the diagnostic log: <strong>Settings &rarr; Diagnostic log &rarr; Share log file</strong>. It shows each step of the speaker search, the self-test results and the commands that failed.</p>
+        <p>Need help, found a bug, or want to report a licensing issue? Email {contactLink} with your device model, OS version, and a short description of the issue. For speaker problems, also tell us the speaker model, whether it is on S1 or S2, and what you tapped when it failed.</p>
       ),
     },
   ],
