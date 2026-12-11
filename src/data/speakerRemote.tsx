@@ -13,7 +13,7 @@ const applicationDetails = (
 const policyDocument: LegalDocument = {
   company: 'Master Dev',
   contactEmail,
-  lastUpdated: 'December 10, 2026',
+  lastUpdated: 'December 11, 2026',
   introduction: applicationDetails,
   sections: [
     {
@@ -22,7 +22,7 @@ const policyDocument: LegalDocument = {
       content: (
         <>
           <p>This Privacy Policy explains how <strong>Speaker Remote for Sonos S1 S2</strong> ("the App", "we", "our") handles information when you use our mobile application on iOS and Android.</p>
-          <p>We designed the App to work without user accounts, sign-ins, or developer-operated cloud servers. We do not sell your personal information, and we do not collect personal data for tracking or advertising.</p>
+          <p>We designed the App to work without user accounts, sign-ins, or developer-operated cloud servers. We do not sell your personal information. The iPhone and iPad version contains no advertising. The Android version from Google Play shows ads served by Google AdMob, as described under &quot;Advertising (Android version only)&quot; below; that data goes from your device to Google, not to us.</p>
         </>
       ),
     },
@@ -64,7 +64,12 @@ const policyDocument: LegalDocument = {
           <li><strong>Sonos Speakers on Your Home Network:</strong> To control Sonos S1 and S2 speakers, the App talks directly from your phone to the speakers on your own Wi-Fi network (port 1400). It reads speaker and room names, the group layout, the current track, volume and EQ, and sends the commands you choose. This traffic stays on your local network: it does not use a Sonos account, it does not pass through any developer server, and nothing is sent to us. Speaker addresses are kept in memory only while the App is open. If you choose a Sonos room under <strong>Play this app's music on</strong>, the App saves that room's name and Sonos ID on your device so it can find the room again next time; choosing <strong>This phone</strong> deletes them. When the App's own music plays on a Sonos room, the speaker fetches online tracks straight from the music catalog (Audius), and fetches songs from your library from the App itself over your Wi-Fi: while that happens the App serves only the songs you chose to play, at random one-time addresses, to devices on your local network, and stops when you play elsewhere. Your files are not uploaded anywhere. So that the App can show and control that music again if it was closed while the speaker kept playing, it saves on your device the room's Sonos ID and the list of songs it sent to the speaker (titles, artists, artwork and stream addresses); this is deleted when that playback ends or the speaker plays something else.</li>
           <li><strong>Online Music Discovery &amp; Streaming (Audius):</strong> When you browse Trending tracks, search the online catalog, or play an online track, the App sends requests directly from your device to the public Audius API (<code>https://api.audius.co/v1/</code>) and decentralized Audius content nodes to retrieve track metadata, artwork, and audio streams. Those third-party servers receive standard technical connection data (such as your IP address and HTTP headers) and are governed by Audius's own Privacy Policy and Copyright Policies.</li>
           <li><strong>External Links &amp; Reports:</strong> Tapping track links, license links, Privacy Policy, Terms of Service, Rate the app, or Contact Us opens external web pages, the app store, or your email app outside the App. <strong>Report a problem with this track</strong> opens your email app with the track's title, artist, link and ID filled in; nothing is sent unless you send that email yourself.</li>
-          <li><strong>Advertising &amp; Analytics:</strong> The App contains <strong>no advertising and no analytics SDKs</strong> and shows no ads. We do not track you across other companies' apps or websites. If this ever changes, this Privacy Policy and the store disclosures will be updated before that release.</li>
+          <li>
+            <strong>Advertising (Android version only):</strong> The Google Play version shows ads from <strong>Google AdMob</strong>: an ad may appear when you open or return to the App, and a full-screen ad may appear after a number of taps. It also uses <strong>Firebase Remote Config</strong> (Google) to set how often ads appear. Every ad request is marked for child-directed treatment, limited to G-rated content and set to non-personalized ads, so ads are not chosen from your past behaviour. To serve and measure ads and to prevent fraud, Google's SDKs process your device's advertising ID, the Firebase installation ID, your IP address (used to estimate an approximate location), device and app information, your interactions with ads, and crash and diagnostic data. This data is sent directly from your device to Google, not to us, and is governed by{' '}
+            <a href="https://policies.google.com/privacy" className={linkClass}>Google's Privacy Policy</a>{' '}and{' '}
+            <a href="https://policies.google.com/technologies/partner-sites" className={linkClass}>How Google uses information from sites or apps that use our services</a>. You can reset or delete your advertising ID in Android <strong>Settings → Privacy → Ads</strong>.
+          </li>
+          <li><strong>iPhone and iPad version:</strong> contains <strong>no advertising and no analytics SDKs</strong> and shows no ads. We do not track you across other companies' apps or websites. If this ever changes, this Privacy Policy and the store disclosures will be updated before that release.</li>
         </ul>
       ),
     },
@@ -72,7 +77,7 @@ const policyDocument: LegalDocument = {
       id: 'childrens-privacy',
       title: "5. Children's Privacy",
       content: (
-        <p>The App is intended for a general audience (13+ on Google Play; 4+ general utility on the Apple App Store without child-directed tracking). Because we do not collect personal information or operate user accounts, we do not knowingly collect personal data from children under 13 (or the applicable age in your jurisdiction).</p>
+        <p>The App is intended for a general audience (13+ on Google Play; 4+ general utility on the Apple App Store without child-directed tracking). Because we do not collect personal information or operate user accounts, we do not knowingly collect personal data from children under 13 (or the applicable age in your jurisdiction). On Android, every ad request is flagged for child-directed treatment, so Google does not use it for personalized advertising.</p>
       ),
     },
     {
