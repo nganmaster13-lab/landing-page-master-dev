@@ -51,7 +51,7 @@ const supportDocument: LegalDocument = {
 const privacyDocument: LegalDocument = {
   company,
   contactEmail,
-  lastUpdated: 'December 10, 2026',
+  lastUpdated: 'December 13, 2026',
   introduction: (
     <>This policy explains how Conduit Bending for iOS and Android, its support email and its legal and support pages handle information. The developer identified on the app’s App Store or Google Play listing is responsible for Conduit Bending. For privacy questions and requests, email {emailLink}.</>
   ),
@@ -61,7 +61,7 @@ const privacyDocument: LegalDocument = {
       title: 'Calculator inputs and local storage',
       content: (
         <>
-          <p>Conduit Bending processes bend measurements, angles, electrical inputs and tool searches on your device. The developer does not receive your inputs or results from the calculators, and ad partners do not receive them either. The app has no account registration or developer cloud sync, and it does not include third-party analytics or crash-reporting SDKs. It does not request access to your location, contacts, camera or microphone.</p>
+          <p>Conduit Bending processes bend measurements, angles, electrical inputs and tool searches on your device. The developer does not receive your inputs or results from the calculators, and analytics or ad partners do not receive them either. The app has no account registration or developer cloud sync, and it does not include third-party crash-reporting SDKs. It does not request access to your location, contacts, camera or microphone.</p>
           <p>The app keeps certain recent offset measurements and preferences in local app storage so that they are available when you return. These include your language, appearance, units, input method, selected bender and conduit, and display preferences. The app also stores whether you finished the introduction, a launch count used to time a store review prompt and ads, and a local copy of its bundled bender reference data. On iOS it also stores whether you own Remove Ads, when an ad-free break ends, and when ads were last shown, so that it can space them out.</p>
         </>
       ),
@@ -93,11 +93,11 @@ const privacyDocument: LegalDocument = {
       ),
     },
     {
-      id: 'remote-configuration',
-      title: 'Remote configuration',
+      id: 'analytics-and-remote-configuration',
+      title: 'Analytics and remote configuration',
       content: (
         <>
-          The iOS app uses Google Firebase Remote Config to receive settings such as which ad formats are enabled and how often they may appear. Firebase processes an app instance identifier and basic device and app details to deliver these settings. The data is not used for advertising. See{' '}
+          The iOS app uses Google Analytics for Firebase and Firebase Remote Config to understand overall app engagement and receive settings such as which ad formats are enabled and how often they may appear. Firebase Analytics records screen transitions, which calculator screens are opened and how long they stay open, general app preferences (such as language, theme and unit), ad loading/display/click and estimated ad-value events, and Remove Ads purchase or restore outcomes. It does not collect your calculator measurements, search text or contact details. When App Tracking Transparency is declined, ad personalization and ad user-data signals are disabled. Firebase processes an app instance identifier and basic device and app details to deliver these features. See{' '}
           <a href="https://firebase.google.com/support/privacy" className={linkClass}>firebase.google.com/support/privacy</a>.
         </>
       ),
