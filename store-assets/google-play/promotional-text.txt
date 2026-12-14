@@ -1,0 +1,11 @@
+Google Play Developer Profile — Promotional Text (max 140 characters)
+=======================================================================
+
+1) Default — English (United States) [en-US] (Recommended, 135/140 chars)
+Small, well-made apps for everyday devices. Independent studio crafting fast, privacy-first tools for smart TVs, audio, and daily life.
+
+2) Alternative — English (United States) [en-US] (133/140 chars)
+Master Dev is an independent studio crafting small, well-made apps for everyday devices—fast, native, and built with privacy in mind.
+
+3) Optional Localization — Vietnamese [vi-VN] ("Manage translations", 134/140 chars)
+Master Dev là studio độc lập tạo ra những ứng dụng gọn nhẹ, tinh tế cho thiết bị hằng ngày—nhanh, ổn định và tôn trọng quyền riêng tư.
