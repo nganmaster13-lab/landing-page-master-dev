@@ -13,6 +13,7 @@ interface LegalPageProps {
   eyebrow?: string;
   documentNav?: DocumentNavItem[];
   isPreview?: boolean;
+  compactTop?: boolean;
 }
 
 export const LegalPage: React.FC<LegalPageProps> = ({
@@ -23,6 +24,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
   eyebrow,
   documentNav,
   isPreview = false,
+  compactTop = false,
 }) => {
   const reduceMotion = useReducedMotion();
   const dateParts = [
@@ -31,7 +33,15 @@ export const LegalPage: React.FC<LegalPageProps> = ({
   ].filter(Boolean);
 
   return (
-    <article className={isPreview ? 'pt-6 pb-12' : 'pt-32 pb-24'}>
+    <article
+      className={
+        isPreview
+          ? 'pt-6 pb-12'
+          : compactTop
+            ? 'pt-10 pb-20'
+            : 'pt-32 pb-24'
+      }
+    >
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         {!isPreview && (
           <div className="no-print flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">

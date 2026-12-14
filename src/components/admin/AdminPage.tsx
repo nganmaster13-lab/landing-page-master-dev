@@ -5,6 +5,8 @@ import {
   CheckCircle2,
   Cloud,
   Database,
+  Eye,
+  FileCode2,
   FileText,
   HardDrive,
   LayoutGrid,
@@ -45,6 +47,8 @@ import { AdminLogin } from './AdminLogin';
 import { AppLegalManager } from './AppLegalManager';
 import { AppsManager } from './AppsManager';
 import { ConfirmDialog } from './ConfirmDialog';
+import { JsonImportModal, type FillIntoFormTarget } from './JsonImportModal';
+import { LivePreviewModal } from './LivePreviewModal';
 import { R2MediaManager } from './R2MediaManager';
 import { SettingsAndSyncManager } from './SettingsAndSyncManager';
 import { StudioLegalManager } from './StudioLegalManager';
@@ -73,6 +77,23 @@ export default function AdminPage({ navigate }: AdminPageProps) {
   const [toast, setToast] = useState<{ message: string; isError: boolean } | null>(null);
   const [requestedAppForWizard, setRequestedAppForWizard] = useState<StoredAppProduct | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [jsonImportOpen, setJsonImportOpen] = useState(false);
+  const [globalPreviewOpen, setGlobalPreviewOpen] = useState(false);
+  const [externalAppDraft, setExternalAppDraft] = useState<{
+    app: StoredAppProduct;
+    isNew: boolean;
+    token: number;
+  } | null>(null);
+  const [externalLegalGroupDraft, setExternalLegalGroupDraft] = useState<{
+    group: StoredAppLegalGroup;
+    isNew: boolean;
+    token: number;
+  } | null>(null);
+  const [externalStudioLegalDraft, setExternalStudioLegalDraft] = useState<{
+    page: StoredStudioLegalPage;
+    isNew: boolean;
+    token: number;
+  } | null>(null);
   const [pendingLeaveAction, setPendingLeaveAction] = useState<{
     description: string;
     run: () => void;
@@ -347,6 +368,101 @@ export default function AdminPage({ navigate }: AdminPageProps) {
     }
   };
 
+  const handleCommitJsonImport = async (payload: {
+    app?: StoredAppProduct;
+    legalGroup?: StoredAppLegalGroup;
+    studioLegalPage?: StoredStudioLegalPage;
+  }) => {
+    try {
+      let nextApps = siteData.apps;
+      let nextGroups = siteData.appLegalGroups;
+      let nextStudioPages = siteData.studioLegalPages;
+
+      if (payload.app) {
+        if (!demoMode) {
+          await saveAppProduct(payload.app);
+        }
+        const exists = nextApps.some((a) => a.id === payload.app!.id);
+        nextApps = exists
+          ? nextApps.map((a) => (a.id === payload.app!.id ? payload.app! : a))
+          : [...nextApps, payload.app];
+      }
+
+      if (payload.legalGroup) {
+        if (!demoMode) {
+          await saveAppLegalGroup(payload.legalGroup);
+        }
+        const exists = nextGroups.some((g) => g.id === payload.legalGroup!.id);
+        nextGroups = exists
+          ? nextGroups.map((g) => (g.id === payload.legalGroup!.id ? payload.legalGroup! : g))
+          : [...nextGroups, payload.legalGroup];
+      }
+
+      if (payload.studioLegalPage) {
+        if (!demoMode) {
+          await saveStudioLegalPage(payload.studioLegalPage);
+        }
+        const exists = nextStudioPages.some((p) => p.id === payload.studioLegalPage!.id);
+        nextStudioPages = exists
+          ? nextStudioPages.map((p) =>
+              p.id === payload.studioLegalPage!.id ? payload.studioLegalPage! : p
+            )
+          : [...nextStudioPages, payload.studioLegalPage];
+      }
+
+      setSiteDataOptimistic({
+        ...siteData,
+        apps: nextApps,
+        appLegalGroups: nextGroups,
+        studioLegalPages: nextStudioPages,
+      });
+
+      const summaryParts = [
+        payload.app ? `App "${payload.app.name}"` : null,
+        payload.legalGroup ? `Legal "${payload.legalGroup.appName}"` : null,
+        payload.studioLegalPage ? `Trang "${payload.studioLegalPage.title}"` : null,
+      ].filter(Boolean);
+
+      notify(`Đã lưu thành công từ JSON: ${summaryParts.join(' · ')}.`);
+
+      setHasUnsavedChanges(false);
+      if (payload.app) {
+        setActiveTab('apps');
+      } else if (payload.legalGroup) {
+        setActiveTab('app-legal');
+      } else if (payload.studioLegalPage) {
+        setActiveTab('studio-legal');
+      }
+    } catch (err) {
+      persistError(err, 'Không thể lưu dữ liệu từ JSON.');
+    }
+  };
+
+  const handleFillIntoForm = (target: FillIntoFormTarget) => {
+    const token = Date.now();
+    const apply = () => {
+      setHasUnsavedChanges(false);
+      if (target.kind === 'app') {
+        setExternalAppDraft({ app: target.app, isNew: target.isNew, token });
+        setActiveTab('apps');
+        notify('Đã điền dữ liệu App vào form — kiểm tra lại và nhấn "Lưu ứng dụng".');
+      } else if (target.kind === 'app-legal') {
+        setExternalLegalGroupDraft({ group: target.group, isNew: target.isNew, token });
+        setActiveTab('app-legal');
+        notify('Đã điền bộ Legal vào form — kiểm tra lại và nhấn "Lưu bộ Legal".');
+      } else {
+        setExternalStudioLegalDraft({ page: target.page, isNew: target.isNew, token });
+        setActiveTab('studio-legal');
+        notify('Đã điền trang pháp lý Studio vào form — kiểm tra lại và nhấn "Lưu trang pháp lý".');
+      }
+    };
+
+    guardUnsaved(
+      'Bạn đang có chỉnh sửa chưa lưu. Điền dữ liệu từ JSON vào form sẽ thay thế các thay đổi hiện tại.',
+      apply
+    );
+  };
+
   return (
     <div className="min-h-screen bg-paper text-ink">
       {/* Top Bar */}
@@ -373,13 +489,31 @@ export default function AdminPage({ navigate }: AdminPageProps) {
             </h1>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 text-xs">
+          <div className="flex items-center gap-2 sm:gap-2.5 text-xs">
             {hasUnsavedChanges && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-accent/40 bg-accent/10 text-accent font-medium">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                 Chưa lưu
               </span>
             )}
+
+            <button
+              type="button"
+              onClick={() => setJsonImportOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ink text-paper hover:bg-accent transition-colors font-medium"
+            >
+              <FileCode2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Import JSON</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setGlobalPreviewOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line hover:border-ink transition-colors"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Xem trước web</span>
+            </button>
 
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-line bg-paper-2/60">
               <Database className="w-3.5 h-3.5 text-accent" />
@@ -452,10 +586,14 @@ export default function AdminPage({ navigate }: AdminPageProps) {
       <main className="max-w-7xl mx-auto px-4 sm:px-8 py-8">
         {activeTab === 'apps' && (
           <AppsManager
+            siteData={siteData}
             apps={siteData.apps}
             appLegalGroups={siteData.appLegalGroups}
             r2Status={r2Status}
             isLocalDemo={demoMode}
+            externalDraft={externalAppDraft}
+            onClearExternalDraft={() => setExternalAppDraft(null)}
+            onOpenJsonImport={() => setJsonImportOpen(true)}
             onSaveApp={handleSaveApp}
             onDeleteApp={handleDeleteApp}
             onReorderApps={handleReorderApps}
@@ -476,6 +614,7 @@ export default function AdminPage({ navigate }: AdminPageProps) {
 
         {activeTab === 'app-legal' && (
           <AppLegalManager
+            siteData={siteData}
             groups={siteData.appLegalGroups}
             apps={siteData.apps}
             studioRoutes={siteData.studioLegalPages.map((p) => p.route)}
@@ -483,6 +622,9 @@ export default function AdminPage({ navigate }: AdminPageProps) {
             defaultContactEmail={siteData.settings.company.email}
             requestedAppForWizard={requestedAppForWizard}
             onClearRequestedApp={() => setRequestedAppForWizard(null)}
+            externalDraft={externalLegalGroupDraft}
+            onClearExternalDraft={() => setExternalLegalGroupDraft(null)}
+            onOpenJsonImport={() => setJsonImportOpen(true)}
             onSaveGroup={handleSaveAppLegalGroup}
             onDeleteGroup={handleDeleteAppLegalGroup}
             onDirtyChange={setHasUnsavedChanges}
@@ -493,11 +635,15 @@ export default function AdminPage({ navigate }: AdminPageProps) {
 
         {activeTab === 'studio-legal' && (
           <StudioLegalManager
+            siteData={siteData}
             pages={siteData.studioLegalPages}
             apps={siteData.apps}
             appLegalRoutes={siteData.appLegalGroups.flatMap((g) => g.pages.map((p) => p.route))}
             defaultCompany={siteData.settings.company.name}
             defaultContactEmail={siteData.settings.company.email}
+            externalDraft={externalStudioLegalDraft}
+            onClearExternalDraft={() => setExternalStudioLegalDraft(null)}
+            onOpenJsonImport={() => setJsonImportOpen(true)}
             onSavePage={handleSaveStudioLegalPage}
             onDeletePage={handleDeleteStudioLegalPage}
             onDirtyChange={setHasUnsavedChanges}
@@ -546,6 +692,25 @@ export default function AdminPage({ navigate }: AdminPageProps) {
           setHasUnsavedChanges(false);
           action?.();
         }}
+      />
+
+      <JsonImportModal
+        open={jsonImportOpen}
+        siteData={siteData}
+        r2Status={r2Status}
+        isLocalDemo={demoMode}
+        onClose={() => setJsonImportOpen(false)}
+        onCommitBundle={handleCommitJsonImport}
+        onFillIntoForm={handleFillIntoForm}
+        onNotify={notify}
+      />
+
+      <LivePreviewModal
+        open={globalPreviewOpen}
+        title="Xem trước toàn bộ Website thực tế"
+        previewData={siteData}
+        initialTarget={{ mode: 'home', route: '/' }}
+        onClose={() => setGlobalPreviewOpen(false)}
       />
 
       {/* Toast Notification */}

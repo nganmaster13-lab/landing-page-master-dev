@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Database,
   Download,
+  Eye,
   Loader2,
   Plus,
   RefreshCw,
@@ -16,6 +17,8 @@ import { ConfirmDialog } from './ConfirmDialog';
 import { isDeepEqualJson } from './dirtyUtils';
 import { FieldError, ValidationSummaryBanner, inputBorderClass } from './FieldFeedback';
 import { ImageUploadField } from './ImageUploadField';
+import { buildPreviewSiteData } from './jsonImport';
+import { LivePreviewModal } from './LivePreviewModal';
 import { validateSiteSettings, type ValidationErrors } from './validation';
 
 interface SettingsAndSyncManagerProps {
@@ -52,6 +55,16 @@ export const SettingsAndSyncManager: React.FC<SettingsAndSyncManagerProps> = ({
   const [confirmOverwriteSeed, setConfirmOverwriteSeed] = useState(false);
   const [pendingImportData, setPendingImportData] = useState<SiteData | null>(null);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  const previewData = useMemo(
+    () =>
+      buildPreviewSiteData(siteData, {
+        settings: draft,
+        forcePublishPreviewTargets: false,
+      }),
+    [siteData, draft]
+  );
 
   const isDirty = !isDeepEqualJson(draft, baseline);
 
@@ -234,6 +247,14 @@ export const SettingsAndSyncManager: React.FC<SettingsAndSyncManagerProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
           <h3 className="font-serif text-3xl">Thông tin Studio &amp; Trang chủ</h3>
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-line text-xs hover:border-ink transition-colors"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              Xem trước trang chủ
+            </button>
             {isDirty && (
               <button
                 type="button"
@@ -723,6 +744,14 @@ export const SettingsAndSyncManager: React.FC<SettingsAndSyncManagerProps> = ({
             setSeeding(false);
           }
         }}
+      />
+
+      <LivePreviewModal
+        open={previewOpen}
+        title="Xem trước Trang chủ (Studio Settings)"
+        previewData={previewData}
+        initialTarget={{ mode: 'home', route: '/' }}
+        onClose={() => setPreviewOpen(false)}
       />
     </div>
   );

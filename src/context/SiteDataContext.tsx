@@ -186,6 +186,87 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   return <SiteDataContext.Provider value={value}>{children}</SiteDataContext.Provider>;
 };
 
+export const SiteDataPreviewProvider: React.FC<{
+  data: SiteData;
+  children: React.ReactNode;
+}> = ({ data, children }) => {
+  const publishedApps = useMemo(
+    () =>
+      [...data.apps]
+        .filter((app) => app.published !== false)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+    [data.apps]
+  );
+
+  const publishedAppLegalGroups = useMemo(
+    () =>
+      [...data.appLegalGroups]
+        .filter((group) => group.published !== false)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+    [data.appLegalGroups]
+  );
+
+  const appLegalDirectory = useMemo(
+    () => buildAppLegalDirectory(publishedAppLegalGroups, data.studioLegalPages),
+    [publishedAppLegalGroups, data.studioLegalPages]
+  );
+
+  const aliasRules = useMemo(
+    () => buildAliasRules(publishedAppLegalGroups),
+    [publishedAppLegalGroups]
+  );
+
+  const findLegalTarget = useCallback(
+    (route: string): ResolvedLegalTarget | null => {
+      const normalized = normalizeRoutePath(route, aliasRules);
+
+      for (const studioPage of data.studioLegalPages) {
+        if (normalizeRoutePath(studioPage.route, aliasRules) === normalized) {
+          return { kind: 'studio', page: studioPage };
+        }
+      }
+
+      for (const group of publishedAppLegalGroups) {
+        const matchedPage = group.pages.find(
+          (page) => normalizeRoutePath(page.route, aliasRules) === normalized
+        );
+        if (matchedPage) {
+          return { kind: 'app', group, page: matchedPage };
+        }
+      }
+
+      return null;
+    },
+    [aliasRules, publishedAppLegalGroups, data.studioLegalPages]
+  );
+
+  const value = useMemo<SiteDataContextValue>(
+    () => ({
+      siteData: data,
+      publishedApps,
+      publishedAppLegalGroups,
+      appLegalDirectory,
+      aliasRules,
+      isLoadingRemote: false,
+      dataSource: 'default',
+      remoteError: null,
+      refresh: async () => {},
+      setSiteDataOptimistic: () => {},
+      findLegalTarget,
+    }),
+    [
+      data,
+      publishedApps,
+      publishedAppLegalGroups,
+      appLegalDirectory,
+      aliasRules,
+      findLegalTarget,
+    ]
+  );
+
+  return <SiteDataContext.Provider value={value}>{children}</SiteDataContext.Provider>;
+};
+
 export function useSiteData(): SiteDataContextValue {
   const ctx = useContext(SiteDataContext);
   if (!ctx) {

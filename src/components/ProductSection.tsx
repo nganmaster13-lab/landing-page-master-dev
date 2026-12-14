@@ -35,6 +35,196 @@ const StoreLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href
   </a>
 );
 
+interface AppCardProps {
+  app: AppProduct;
+  index?: number;
+  onOpenDetail: (app: AppProduct) => void;
+  navigate?: (route: PageRoute, anchor?: string) => void;
+  disableAnimation?: boolean;
+}
+
+export const AppCard: React.FC<AppCardProps> = ({
+  app,
+  index = 0,
+  onOpenDetail,
+  navigate,
+  disableAnimation = false,
+}) => {
+  const reduceMotion = useReducedMotion();
+  const noMotion = Boolean(reduceMotion || disableAnimation);
+
+  return (
+    <motion.article
+      layout={!disableAnimation}
+      initial={noMotion ? { opacity: 1 } : { opacity: 0, y: 28 }}
+      whileInView={noMotion ? undefined : { opacity: 1, y: 0 }}
+      exit={noMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+      viewport={noMotion ? undefined : { once: true, amount: 0.15 }}
+      transition={{
+        duration: noMotion ? 0 : 0.55,
+        delay: noMotion ? 0 : index * 0.06,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+    >
+      <motion.button
+        type="button"
+        onClick={() => onOpenDetail(app)}
+        className="block w-full aspect-[2/1] rounded-lg overflow-hidden bg-paper-2"
+        aria-label={`More about ${app.name}`}
+        whileHover={noMotion ? undefined : { y: -5 }}
+        whileTap={noMotion ? undefined : { scale: 0.99 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+      >
+        <motion.img
+          src={app.coverImage}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover"
+          whileHover={noMotion ? undefined : { scale: 1.035 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        />
+      </motion.button>
+
+      <div className="mt-5 flex items-start gap-4">
+        <img
+          src={app.icon}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="w-12 h-12 rounded-[12px] object-cover shrink-0 bg-paper-2"
+        />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="text-xl font-medium">{app.name}</h3>
+            {app.rating ? (
+              <span className="flex items-center gap-1 text-sm text-muted shrink-0">
+                <Star className="w-3.5 h-3.5 fill-current" />
+                {app.rating}
+              </span>
+            ) : app.downloads ? (
+              <span className="text-sm text-muted shrink-0">{app.downloads} installs</span>
+            ) : null}
+          </div>
+          <p className="text-sm text-muted">
+            {app.category} · {app.platforms.join(', ')}
+          </p>
+        </div>
+      </div>
+
+      <p className="mt-4 leading-relaxed">{app.tagline}</p>
+
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+        {app.appStoreUrl && <StoreLink href={app.appStoreUrl}>App Store</StoreLink>}
+        {app.googlePlayUrl && <StoreLink href={app.googlePlayUrl}>Google Play</StoreLink>}
+        <button
+          type="button"
+          onClick={() => onOpenDetail(app)}
+          className="text-muted hover:text-ink underline underline-offset-4 decoration-line"
+        >
+          Details
+        </button>
+      </div>
+      <ProductLegalLinks app={app} navigate={navigate} />
+    </motion.article>
+  );
+};
+
+interface AppDetailBodyProps {
+  app: AppProduct;
+  navigate?: (route: PageRoute, anchor?: string) => void;
+  onClose?: () => void;
+}
+
+export const AppDetailBody: React.FC<AppDetailBodyProps> = ({ app, navigate, onClose }) => (
+  <>
+    <div className="flex items-center gap-4 pr-8">
+      <img
+        src={app.icon}
+        alt=""
+        referrerPolicy="no-referrer"
+        className="w-14 h-14 rounded-[14px] object-cover bg-paper-2"
+      />
+      <div>
+        <h3 className="font-serif text-3xl leading-tight">{app.name}</h3>
+        <p className="text-sm text-muted">{app.category}</p>
+      </div>
+    </div>
+
+    <dl
+      className={`mt-6 grid border-y border-line text-sm ${app.downloads ? 'grid-cols-3' : 'grid-cols-2'}`}
+    >
+      {app.downloads && (
+        <div className="py-3">
+          <dt className="text-muted">Installs</dt>
+          <dd>{app.downloads}</dd>
+        </div>
+      )}
+      <div className={`py-3 ${app.downloads ? 'border-l border-line pl-4' : ''}`}>
+        <dt className="text-muted">Version</dt>
+        <dd>{app.version ?? '—'}</dd>
+      </div>
+      <div className="py-3 border-l border-line pl-4">
+        <dt className="text-muted">Updated</dt>
+        <dd>{app.updatedOn ?? '—'}</dd>
+      </div>
+    </dl>
+
+    <p className="mt-6 leading-relaxed">{app.description}</p>
+
+    {app.screenshot && (
+      <img
+        src={app.screenshot}
+        alt={`${app.name} app preview`}
+        referrerPolicy="no-referrer"
+        className="mt-6 w-full rounded-xl bg-paper-2"
+      />
+    )}
+
+    <ul className="mt-6 space-y-2 text-[15px]">
+      {app.highlights.map((hl) => (
+        <li key={hl} className="flex gap-3">
+          <span className="text-accent">—</span>
+          <span>{hl}</span>
+        </li>
+      ))}
+    </ul>
+
+    <div className="mt-8 flex flex-wrap gap-3">
+      {app.appStoreUrl && (
+        <a
+          href={app.appStoreUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-5 py-2.5 rounded-full bg-ink text-paper text-sm hover:bg-accent transition-colors"
+        >
+          App Store
+        </a>
+      )}
+      {app.googlePlayUrl && (
+        <a
+          href={app.googlePlayUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-5 py-2.5 rounded-full border border-ink text-sm hover:bg-ink hover:text-paper transition-colors"
+        >
+          Get it on Google Play
+        </a>
+      )}
+    </div>
+    <ProductLegalLinks
+      app={app}
+      navigate={
+        navigate
+          ? (route, anchor) => {
+              onClose?.();
+              navigate(route, anchor);
+            }
+          : undefined
+      }
+    />
+  </>
+);
+
 interface ProductSectionProps {
   navigate?: (route: PageRoute, anchor?: string) => void;
 }
@@ -124,77 +314,13 @@ export const ProductSection: React.FC<ProductSectionProps> = ({ navigate }) => {
         >
           <AnimatePresence mode="popLayout">
             {filteredProducts.map((app, index) => (
-              <motion.article
-                layout
+              <AppCard
                 key={app.id}
-                initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{
-                  duration: reduceMotion ? 0 : 0.55,
-                  delay: reduceMotion ? 0 : index * 0.06,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-              >
-                <motion.button
-                  type="button"
-                  onClick={() => setActiveApp(app)}
-                  className="block w-full aspect-[2/1] rounded-lg overflow-hidden bg-paper-2"
-                  aria-label={`More about ${app.name}`}
-                  whileHover={reduceMotion ? undefined : { y: -5 }}
-                  whileTap={reduceMotion ? undefined : { scale: 0.99 }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                >
-                  <motion.img
-                    src={app.coverImage}
-                    alt=""
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                    whileHover={reduceMotion ? undefined : { scale: 1.035 }}
-                    transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                  />
-                </motion.button>
-
-                <div className="mt-5 flex items-start gap-4">
-                  <img
-                    src={app.icon}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                    className="w-12 h-12 rounded-[12px] object-cover shrink-0 bg-paper-2"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <h3 className="text-xl font-medium">{app.name}</h3>
-                      {app.rating ? (
-                        <span className="flex items-center gap-1 text-sm text-muted shrink-0">
-                          <Star className="w-3.5 h-3.5 fill-current" />
-                          {app.rating}
-                        </span>
-                      ) : app.downloads ? (
-                        <span className="text-sm text-muted shrink-0">{app.downloads} installs</span>
-                      ) : null}
-                    </div>
-                    <p className="text-sm text-muted">{app.category} · {app.platforms.join(', ')}</p>
-                  </div>
-                </div>
-
-                <p className="mt-4 leading-relaxed">{app.tagline}</p>
-
-                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                  {app.appStoreUrl && <StoreLink href={app.appStoreUrl}>App Store</StoreLink>}
-                  {app.googlePlayUrl && <StoreLink href={app.googlePlayUrl}>Google Play</StoreLink>}
-                  <button
-                    type="button"
-                    onClick={() => setActiveApp(app)}
-                    className="text-muted hover:text-ink underline underline-offset-4 decoration-line"
-                  >
-                    Details
-                  </button>
-                </div>
-                <ProductLegalLinks app={app} navigate={navigate} />
-              </motion.article>
+                app={app}
+                index={index}
+                onOpenDetail={setActiveApp}
+                navigate={navigate}
+              />
             ))}
           </AnimatePresence>
         </motion.div>
@@ -230,88 +356,10 @@ export const ProductSection: React.FC<ProductSectionProps> = ({ navigate }) => {
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="flex items-center gap-4 pr-8">
-                <img
-                  src={activeApp.icon}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="w-14 h-14 rounded-[14px] object-cover bg-paper-2"
-                />
-                <div>
-                  <h3 className="font-serif text-3xl leading-tight">{activeApp.name}</h3>
-                  <p className="text-sm text-muted">{activeApp.category}</p>
-                </div>
-              </div>
-
-              <dl className={`mt-6 grid border-y border-line text-sm ${activeApp.downloads ? 'grid-cols-3' : 'grid-cols-2'}`}>
-                {activeApp.downloads && (
-                  <div className="py-3">
-                    <dt className="text-muted">Installs</dt>
-                    <dd>{activeApp.downloads}</dd>
-                  </div>
-                )}
-                <div className={`py-3 ${activeApp.downloads ? 'border-l border-line pl-4' : ''}`}>
-                  <dt className="text-muted">Version</dt>
-                  <dd>{activeApp.version ?? '—'}</dd>
-                </div>
-                <div className="py-3 border-l border-line pl-4">
-                  <dt className="text-muted">Updated</dt>
-                  <dd>{activeApp.updatedOn ?? '—'}</dd>
-                </div>
-              </dl>
-
-              <p className="mt-6 leading-relaxed">{activeApp.description}</p>
-
-              {activeApp.screenshot && (
-                <img
-                  src={activeApp.screenshot}
-                  alt={`${activeApp.name} app preview`}
-                  referrerPolicy="no-referrer"
-                  className="mt-6 w-full rounded-xl bg-paper-2"
-                />
-              )}
-
-              <ul className="mt-6 space-y-2 text-[15px]">
-                {activeApp.highlights.map((hl) => (
-                  <li key={hl} className="flex gap-3">
-                    <span className="text-accent">—</span>
-                    <span>{hl}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-8 flex flex-wrap gap-3">
-                {activeApp.appStoreUrl && (
-                  <a
-                    href={activeApp.appStoreUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-5 py-2.5 rounded-full bg-ink text-paper text-sm hover:bg-accent transition-colors"
-                  >
-                    App Store
-                  </a>
-                )}
-                {activeApp.googlePlayUrl && (
-                  <a
-                    href={activeApp.googlePlayUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-5 py-2.5 rounded-full border border-ink text-sm hover:bg-ink hover:text-paper transition-colors"
-                  >
-                    Get it on Google Play
-                  </a>
-                )}
-              </div>
-              <ProductLegalLinks
+              <AppDetailBody
                 app={activeApp}
-                navigate={
-                  navigate
-                    ? (route, anchor) => {
-                        setActiveApp(null);
-                        navigate(route, anchor);
-                      }
-                    : undefined
-                }
+                navigate={navigate}
+                onClose={() => setActiveApp(null)}
               />
             </motion.div>
           </motion.div>

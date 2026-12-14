@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { Loader2, Plus, RotateCcw, Save, Search, Trash2, X } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Eye, FileCode2, Loader2, Plus, RotateCcw, Save, Search, Trash2, X } from 'lucide-react';
 import type {
   PageRoute,
+  SiteData,
   StoredAppDocumentPage,
   StoredAppLegalGroup,
   StoredAppProduct,
@@ -9,7 +10,9 @@ import type {
 import { ConfirmDialog } from './ConfirmDialog';
 import { isDeepEqualJson } from './dirtyUtils';
 import { FieldError, ValidationSummaryBanner, inputBorderClass } from './FieldFeedback';
+import { buildPreviewSiteData } from './jsonImport';
 import { LegalDocumentEditor } from './LegalDocumentEditor';
+import { LivePreviewModal } from './LivePreviewModal';
 import {
   createStarterDocument,
   createStarterLegalGroup,
@@ -23,6 +26,7 @@ import {
 } from './validation';
 
 interface AppLegalManagerProps {
+  siteData: SiteData;
   groups: StoredAppLegalGroup[];
   apps: StoredAppProduct[];
   studioRoutes?: string[];
@@ -30,6 +34,9 @@ interface AppLegalManagerProps {
   defaultContactEmail: string;
   requestedAppForWizard?: StoredAppProduct | null;
   onClearRequestedApp?: () => void;
+  externalDraft?: { group: StoredAppLegalGroup; isNew: boolean; token: number } | null;
+  onClearExternalDraft?: () => void;
+  onOpenJsonImport?: () => void;
   onSaveGroup: (group: StoredAppLegalGroup) => Promise<void>;
   onDeleteGroup: (groupId: string) => Promise<void>;
   onDirtyChange?: (dirty: boolean) => void;
@@ -38,6 +45,7 @@ interface AppLegalManagerProps {
 }
 
 export const AppLegalManager: React.FC<AppLegalManagerProps> = ({
+  siteData,
   groups,
   apps,
   studioRoutes = [],
@@ -45,15 +53,20 @@ export const AppLegalManager: React.FC<AppLegalManagerProps> = ({
   defaultContactEmail,
   requestedAppForWizard,
   onClearRequestedApp,
+  externalDraft,
+  onClearExternalDraft,
+  onOpenJsonImport,
   onSaveGroup,
   onDeleteGroup,
   onDirtyChange,
   onNotify,
   navigate,
 }) => {
+  const skipNextSyncRef = useRef(false);
   const sortedGroups = [...groups].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const [search, setSearch] = useState('');
   const [selectedGroupId, setSelectedGroupId] = useState<string>(sortedGroups[0]?.id ?? '');
+  const [isNewGroup, setIsNewGroup] = useState(false);
   const [baselineGroup, setBaselineGroup] = useState<StoredAppLegalGroup | null>(() =>
     sortedGroups[0] ? structuredClone(sortedGroups[0]) : null
   );
@@ -62,6 +75,7 @@ export const AppLegalManager: React.FC<AppLegalManagerProps> = ({
   );
   const [activePageIndex, setActivePageIndex] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [submittedOnce, setSubmittedOnce] = useState(false);
@@ -76,7 +90,8 @@ export const AppLegalManager: React.FC<AppLegalManagerProps> = ({
   } | null>(null);
 
   const isDirty = Boolean(
-    draftGroup && baselineGroup && !isDeepEqualJson(draftGroup, baselineGroup)
+    draftGroup &&
+      (isNewGroup || (baselineGroup && !isDeepEqualJson(draftGroup, baselineGroup)))
   );
 
   useEffect(() => {
@@ -93,10 +108,32 @@ export const AppLegalManager: React.FC<AppLegalManagerProps> = ({
   const [wizErrors, setWizErrors] = useState<ValidationErrors>({});
 
   useEffect(() => {
+    if (!externalDraft) return;
+    if (externalDraft.isNew) {
+      setIsNewGroup(true);
+      setSelectedGroupId('__new__');
+      setBaselineGroup(null);
+      setDraftGroup(structuredClone(externalDraft.group));
+    } else {
+      const existing = groups.find((g) => g.id === externalDraft.group.id) ?? null;
+      skipNextSyncRef.current = true;
+      setIsNewGroup(false);
+      setSelectedGroupId(externalDraft.group.id);
+      setBaselineGroup(existing ? structuredClone(existing) : null);
+      setDraftGroup(structuredClone(externalDraft.group));
+    }
+    setActivePageIndex(0);
+    setErrors({});
+    setSubmittedOnce(false);
+    onClearExternalDraft?.();
+  }, [externalDraft, groups, onClearExternalDraft]);
+
+  useEffect(() => {
     if (!requestedAppForWizard) return;
     const existing = groups.find((g) => g.appId === requestedAppForWizard.id);
     if (existing) {
       const cloned = structuredClone(existing);
+      setIsNewGroup(false);
       setSelectedGroupId(existing.id);
       setBaselineGroup(cloned);
       setDraftGroup(structuredClone(cloned));
@@ -113,6 +150,11 @@ export const AppLegalManager: React.FC<AppLegalManagerProps> = ({
   }, [requestedAppForWizard, groups, onClearRequestedApp]);
 
   useEffect(() => {
+    if (isNewGroup) return;
+    if (skipNextSyncRef.current) {
+      skipNextSyncRef.current = false;
+      return;
+    }
     const found = sortedGroups.find((g) => g.id === selectedGroupId);
     if (found) {
       const cloned = structuredClone(found);
@@ -135,7 +177,7 @@ export const AppLegalManager: React.FC<AppLegalManagerProps> = ({
       setErrors({});
       setSubmittedOnce(false);
     }
-  }, [groups, selectedGroupId]);
+  }, [groups, selectedGroupId, isNewGroup]);
 
   const guardSwitch = (description: string, run: () => void) => {
     if (!isDirty) {
@@ -167,11 +209,12 @@ export const AppLegalManager: React.FC<AppLegalManagerProps> = ({
   };
 
   const selectGroup = (group: StoredAppLegalGroup) => {
-    if (draftGroup?.id === group.id) return;
+    if (!isNewGroup && draftGroup?.id === group.id) return;
     guardSwitch(
       `Bạn đang có chỉnh sửa chưa lưu ở "${draftGroup?.appName ?? 'bộ Legal hiện tại'}". Nếu chuyển sang "${group.appName}", thay đổi chưa lưu sẽ bị mất.`,
       () => {
         const cloned = structuredClone(group);
+        setIsNewGroup(false);
         setSelectedGroupId(group.id);
         setBaselineGroup(cloned);
         setDraftGroup(structuredClone(cloned));
@@ -275,6 +318,8 @@ export const AppLegalManager: React.FC<AppLegalManagerProps> = ({
     try {
       await onSaveGroup(target);
       setPendingSaveGroup(null);
+      setIsNewGroup(false);
+      setSelectedGroupId(target.id);
       setBaselineGroup(structuredClone(target));
       setDraftGroup(structuredClone(target));
       setErrors({});
@@ -347,32 +392,54 @@ export const AppLegalManager: React.FC<AppLegalManagerProps> = ({
     );
   };
 
+  const previewData = useMemo(
+    () =>
+      buildPreviewSiteData(siteData, {
+        legalGroup: draftGroup,
+        forcePublishPreviewTargets: true,
+      }),
+    [siteData, draftGroup]
+  );
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[20rem_minmax(0,1fr)] gap-6 items-start">
       {/* Left sidebar */}
       <div className="rounded-2xl border border-line bg-paper p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-medium text-sm">Legal theo App ({sortedGroups.length})</h2>
-          <button
-            type="button"
-            onClick={() => {
-              guardSwitch(
-                'Bạn đang có thay đổi chưa lưu. Tạo Legal App mới sẽ mở form mới và bỏ các thay đổi chưa lưu.',
-                () => {
-                  setWizAppName('');
-                  setWizAppId('');
-                  setWizSlug('');
-                  setWizKinds(['policy', 'terms', 'support']);
-                  setWizErrors({});
-                  setWizardOpen(true);
-                }
-              );
-            }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-ink text-paper text-xs hover:bg-accent transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Thêm Legal App
-          </button>
+          <div className="flex items-center gap-1.5">
+            {onOpenJsonImport && (
+              <button
+                type="button"
+                onClick={onOpenJsonImport}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-line text-xs hover:border-ink transition-colors"
+                title="Tạo hoặc cập nhật bộ Legal bằng JSON"
+              >
+                <FileCode2 className="w-3.5 h-3.5" />
+                JSON
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                guardSwitch(
+                  'Bạn đang có thay đổi chưa lưu. Tạo Legal App mới sẽ mở form mới và bỏ các thay đổi chưa lưu.',
+                  () => {
+                    setWizAppName('');
+                    setWizAppId('');
+                    setWizSlug('');
+                    setWizKinds(['policy', 'terms', 'support']);
+                    setWizErrors({});
+                    setWizardOpen(true);
+                  }
+                );
+              }}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-ink text-paper text-xs hover:bg-accent transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Thêm Legal App
+            </button>
+          </div>
         </div>
 
         <div className="relative">
@@ -432,13 +499,23 @@ export const AppLegalManager: React.FC<AppLegalManagerProps> = ({
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setConfirmDeleteGroupOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-line text-xs text-accent hover:border-accent transition-colors"
+                  onClick={() => setPreviewOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-line text-xs hover:border-ink transition-colors"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  Xóa bộ Legal
+                  <Eye className="w-3.5 h-3.5" />
+                  Xem trước toàn trang
                 </button>
-                {isDirty && (
+                {!isNewGroup && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteGroupOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-line text-xs text-accent hover:border-accent transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Xóa bộ Legal
+                  </button>
+                )}
+                {isDirty && !isNewGroup && (
                   <button
                     type="button"
                     onClick={() =>
@@ -817,6 +894,21 @@ export const AppLegalManager: React.FC<AppLegalManagerProps> = ({
           action?.();
         }}
       />
+
+      {draftGroup && (
+        <LivePreviewModal
+          open={previewOpen}
+          title={`Xem trước trang Legal: ${draftGroup.appName}`}
+          previewData={previewData}
+          initialTarget={{
+            mode: 'legal',
+            appId: draftGroup.appId,
+            route: activePage?.route || draftGroup.pages[0]?.route || '/policy',
+            isDraftHidden: draftGroup.published === false,
+          }}
+          onClose={() => setPreviewOpen(false)}
+        />
+      )}
     </div>
   );
 };

@@ -1,19 +1,25 @@
-import React, { useEffect, useState } from 'react';
-import { Loader2, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
-import type { PageRoute, StoredAppProduct, StoredStudioLegalPage } from '../../types';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Eye, FileCode2, Loader2, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
+import type { PageRoute, SiteData, StoredAppProduct, StoredStudioLegalPage } from '../../types';
 import { ConfirmDialog } from './ConfirmDialog';
 import { isDeepEqualJson } from './dirtyUtils';
 import { FieldError, ValidationSummaryBanner, inputBorderClass } from './FieldFeedback';
+import { buildPreviewSiteData } from './jsonImport';
 import { LegalDocumentEditor } from './LegalDocumentEditor';
+import { LivePreviewModal } from './LivePreviewModal';
 import { createStarterDocument } from './markdownUtils';
 import { validateStudioLegalPage, type ValidationErrors } from './validation';
 
 interface StudioLegalManagerProps {
+  siteData: SiteData;
   pages: StoredStudioLegalPage[];
   apps: StoredAppProduct[];
   appLegalRoutes?: string[];
   defaultCompany: string;
   defaultContactEmail: string;
+  externalDraft?: { page: StoredStudioLegalPage; isNew: boolean; token: number } | null;
+  onClearExternalDraft?: () => void;
+  onOpenJsonImport?: () => void;
   onSavePage: (page: StoredStudioLegalPage) => Promise<void>;
   onDeletePage: (pageId: string) => Promise<void>;
   onDirtyChange?: (dirty: boolean) => void;
@@ -22,19 +28,25 @@ interface StudioLegalManagerProps {
 }
 
 export const StudioLegalManager: React.FC<StudioLegalManagerProps> = ({
+  siteData,
   pages,
   apps,
   appLegalRoutes = [],
   defaultCompany,
   defaultContactEmail,
+  externalDraft,
+  onClearExternalDraft,
+  onOpenJsonImport,
   onSavePage,
   onDeletePage,
   onDirtyChange,
   onNotify,
   navigate,
 }) => {
+  const skipNextSyncRef = useRef(false);
   const sorted = [...pages].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const [selectedId, setSelectedId] = useState<string>(sorted[0]?.id ?? '');
+  const [isNewPage, setIsNewPage] = useState(false);
   const [baseline, setBaseline] = useState<StoredStudioLegalPage | null>(() =>
     sorted[0] ? structuredClone(sorted[0]) : null
   );
@@ -42,6 +54,7 @@ export const StudioLegalManager: React.FC<StudioLegalManagerProps> = ({
     sorted[0] ? structuredClone(sorted[0]) : null
   );
   const [saving, setSaving] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [submittedOnce, setSubmittedOnce] = useState(false);
   const [pendingSavePage, setPendingSavePage] = useState<StoredStudioLegalPage | null>(null);
@@ -53,13 +66,35 @@ export const StudioLegalManager: React.FC<StudioLegalManagerProps> = ({
     run: () => void;
   } | null>(null);
 
-  const isDirty = Boolean(draft && baseline && !isDeepEqualJson(draft, baseline));
+  const isDirty = Boolean(
+    draft && (isNewPage || (baseline && !isDeepEqualJson(draft, baseline)))
+  );
 
   useEffect(() => {
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
 
   useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
+
+  useEffect(() => {
+    if (!externalDraft) return;
+    if (externalDraft.isNew) {
+      setIsNewPage(true);
+      setSelectedId('__new__');
+      setBaseline(null);
+      setDraft(structuredClone(externalDraft.page));
+    } else {
+      const existing = pages.find((p) => p.id === externalDraft.page.id) ?? null;
+      skipNextSyncRef.current = true;
+      setIsNewPage(false);
+      setSelectedId(externalDraft.page.id);
+      setBaseline(existing ? structuredClone(existing) : null);
+      setDraft(structuredClone(externalDraft.page));
+    }
+    setErrors({});
+    setSubmittedOnce(false);
+    onClearExternalDraft?.();
+  }, [externalDraft, pages, onClearExternalDraft]);
 
   const guardSwitch = (description: string, run: () => void) => {
     if (!isDirty) {
@@ -80,6 +115,11 @@ export const StudioLegalManager: React.FC<StudioLegalManagerProps> = ({
   ];
 
   useEffect(() => {
+    if (isNewPage) return;
+    if (skipNextSyncRef.current) {
+      skipNextSyncRef.current = false;
+      return;
+    }
     const found = sorted.find((p) => p.id === selectedId);
     if (found) {
       const cloned = structuredClone(found);
@@ -100,7 +140,7 @@ export const StudioLegalManager: React.FC<StudioLegalManagerProps> = ({
       setErrors({});
       setSubmittedOnce(false);
     }
-  }, [pages, selectedId]);
+  }, [pages, selectedId, isNewPage]);
 
   const updateDraft = (next: StoredStudioLegalPage) => {
     setDraft(next);
@@ -174,6 +214,8 @@ export const StudioLegalManager: React.FC<StudioLegalManagerProps> = ({
     try {
       await onSavePage(target);
       setPendingSavePage(null);
+      setIsNewPage(false);
+      setSelectedId(target.id);
       setBaseline(structuredClone(target));
       setDraft(structuredClone(target));
       setErrors({});
@@ -194,24 +236,49 @@ export const StudioLegalManager: React.FC<StudioLegalManagerProps> = ({
     }
   };
 
+  const previewData = useMemo(
+    () =>
+      buildPreviewSiteData(siteData, {
+        studioLegalPage: draft,
+        forcePublishPreviewTargets: true,
+      }),
+    [siteData, draft]
+  );
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[20rem_minmax(0,1fr)] gap-6 items-start">
       <div className="rounded-2xl border border-line bg-paper p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-medium text-sm">Trang pháp lý Studio ({sorted.length})</h2>
-          <button
-            type="button"
-            onClick={() =>
-              guardSwitch(
-                'Bạn đang có thay đổi chưa lưu. Thêm trang mới sẽ bỏ các chỉnh sửa hiện tại.',
-                () => void handleAddStudioPage()
-              )
-            }
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-ink text-paper text-xs hover:bg-accent transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Thêm trang
-          </button>
+          <div className="flex items-center gap-1.5">
+            {onOpenJsonImport && (
+              <button
+                type="button"
+                onClick={onOpenJsonImport}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-line text-xs hover:border-ink transition-colors"
+                title="Tạo hoặc cập nhật bằng file JSON"
+              >
+                <FileCode2 className="w-3.5 h-3.5" />
+                JSON
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() =>
+                guardSwitch(
+                  'Bạn đang có thay đổi chưa lưu. Thêm trang mới sẽ bỏ các chỉnh sửa hiện tại.',
+                  () => {
+                    setIsNewPage(false);
+                    void handleAddStudioPage();
+                  }
+                )
+              }
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-ink text-paper text-xs hover:bg-accent transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Thêm trang
+            </button>
+          </div>
         </div>
 
         <div className="space-y-2">
@@ -222,11 +289,12 @@ export const StudioLegalManager: React.FC<StudioLegalManagerProps> = ({
                 key={page.id}
                 type="button"
                 onClick={() => {
-                  if (draft?.id === page.id) return;
+                  if (!isNewPage && draft?.id === page.id) return;
                   guardSwitch(
                     `Bạn đang có chỉnh sửa chưa lưu ở "${draft?.title ?? 'trang hiện tại'}". Nếu chuyển sang "${page.title}", thay đổi chưa lưu sẽ bị mất.`,
                     () => {
                       const cloned = structuredClone(page);
+                      setIsNewPage(false);
                       setSelectedId(page.id);
                       setBaseline(cloned);
                       setDraft(structuredClone(cloned));
@@ -266,7 +334,15 @@ export const StudioLegalManager: React.FC<StudioLegalManagerProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {!['policy', 'terms'].includes(draft.id) && (
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-line text-xs hover:border-ink transition-colors"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  Xem trước toàn trang
+                </button>
+                {!isNewPage && !['policy', 'terms'].includes(draft.id) && (
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteOpen(true)}
@@ -276,7 +352,7 @@ export const StudioLegalManager: React.FC<StudioLegalManagerProps> = ({
                     Xóa trang
                   </button>
                 )}
-                {isDirty && (
+                {isDirty && !isNewPage && (
                   <button
                     type="button"
                     onClick={() =>
@@ -420,6 +496,19 @@ export const StudioLegalManager: React.FC<StudioLegalManagerProps> = ({
           action?.();
         }}
       />
+
+      {draft && (
+        <LivePreviewModal
+          open={previewOpen}
+          title={`Xem trước: ${draft.title}`}
+          previewData={previewData}
+          initialTarget={{
+            mode: 'legal',
+            route: draft.route || '/policy',
+          }}
+          onClose={() => setPreviewOpen(false)}
+        />
+      )}
     </div>
   );
 };

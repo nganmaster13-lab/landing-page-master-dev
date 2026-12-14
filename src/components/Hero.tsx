@@ -6,9 +6,10 @@ import { StoreBadges } from './StoreBadges';
 
 interface HeroProps {
   onExploreApps: () => void;
+  compactTop?: boolean;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onExploreApps }) => {
+export const Hero: React.FC<HeroProps> = ({ onExploreApps, compactTop = false }) => {
   const { siteData } = useSiteData();
   const { company } = siteData.settings;
   const reduceMotion = useReducedMotion();
@@ -18,7 +19,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreApps }) => {
   };
 
   return (
-    <section className="pt-36 pb-20 md:pt-44 md:pb-28">
+    <section className={compactTop ? 'pt-14 pb-16 md:pt-20 md:pb-24' : 'pt-36 pb-20 md:pt-44 md:pb-28'}>
       <motion.div
         className="max-w-6xl mx-auto px-5 sm:px-8"
         initial="hidden"

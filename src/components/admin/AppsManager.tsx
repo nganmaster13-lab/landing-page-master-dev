@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
   Copy,
+  Eye,
+  FileCode2,
   FileText,
   Loader2,
   Plus,
@@ -11,20 +13,26 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { R2StatusResult } from '../../lib/r2Client';
-import type { StoredAppLegalGroup, StoredAppProduct } from '../../types';
+import type { SiteData, StoredAppLegalGroup, StoredAppProduct } from '../../types';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DateInputField } from './DateInputField';
 import { isDeepEqualJson } from './dirtyUtils';
 import { FieldError, ValidationSummaryBanner, inputBorderClass } from './FieldFeedback';
 import { ImageUploadField } from './ImageUploadField';
+import { buildPreviewSiteData } from './jsonImport';
+import { LivePreviewModal } from './LivePreviewModal';
 import { slugify } from './markdownUtils';
 import { getTodayDisplayDate, validateAppProduct, type ValidationErrors } from './validation';
 
 interface AppsManagerProps {
+  siteData: SiteData;
   apps: StoredAppProduct[];
   appLegalGroups: StoredAppLegalGroup[];
   r2Status: R2StatusResult | null;
   isLocalDemo: boolean;
+  externalDraft?: { app: StoredAppProduct; isNew: boolean; token: number } | null;
+  onClearExternalDraft?: () => void;
+  onOpenJsonImport?: () => void;
   onSaveApp: (app: StoredAppProduct, isNew: boolean) => Promise<void>;
   onDeleteApp: (appId: string) => Promise<void>;
   onReorderApps: (apps: StoredAppProduct[]) => Promise<void>;
@@ -60,10 +68,14 @@ function createEmptyApp(order: number): StoredAppProduct {
 }
 
 export const AppsManager: React.FC<AppsManagerProps> = ({
+  siteData,
   apps,
   appLegalGroups,
   r2Status,
   isLocalDemo,
+  externalDraft,
+  onClearExternalDraft,
+  onOpenJsonImport,
   onSaveApp,
   onDeleteApp,
   onReorderApps,
@@ -71,6 +83,7 @@ export const AppsManager: React.FC<AppsManagerProps> = ({
   onDirtyChange,
   onNotify,
 }) => {
+  const skipNextSyncRef = useRef(false);
   const sortedApps = [...apps].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const [selectedId, setSelectedId] = useState<string>(sortedApps[0]?.id ?? '__new__');
   const [baseline, setBaseline] = useState<StoredAppProduct>(() =>
@@ -82,6 +95,7 @@ export const AppsManager: React.FC<AppsManagerProps> = ({
   const [isNew, setIsNew] = useState<boolean>(sortedApps.length === 0);
   const [idEditedManually, setIdEditedManually] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [submittedOnce, setSubmittedOnce] = useState(false);
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [pendingSavePayload, setPendingSavePayload] = useState<StoredAppProduct | null>(null);
@@ -102,7 +116,33 @@ export const AppsManager: React.FC<AppsManagerProps> = ({
   useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
 
   useEffect(() => {
+    if (!externalDraft) return;
+    if (externalDraft.isNew) {
+      setIsNew(true);
+      setIdEditedManually(true);
+      setSelectedId('__new__');
+      setBaseline(createEmptyApp(apps.length));
+      setDraft(structuredClone(externalDraft.app));
+    } else {
+      const existing = apps.find((a) => a.id === externalDraft.app.id) ?? null;
+      skipNextSyncRef.current = true;
+      setIsNew(false);
+      setIdEditedManually(true);
+      setSelectedId(externalDraft.app.id);
+      setBaseline(existing ? structuredClone(existing) : createEmptyApp(apps.length));
+      setDraft(structuredClone(externalDraft.app));
+    }
+    setErrors({});
+    setSubmittedOnce(false);
+    onClearExternalDraft?.();
+  }, [externalDraft, apps, onClearExternalDraft]);
+
+  useEffect(() => {
     if (isNew) return;
+    if (skipNextSyncRef.current) {
+      skipNextSyncRef.current = false;
+      return;
+    }
     const found = sortedApps.find((a) => a.id === selectedId);
     if (found) {
       const cloned = structuredClone(found);
@@ -305,21 +345,47 @@ export const AppsManager: React.FC<AppsManagerProps> = ({
   const existingCategories = Array.from(new Set(apps.map((a) => a.category).filter(Boolean)));
   const linkedGroup = appLegalGroups.find((g) => g.appId === draft.id);
   const r2Folder = `apps/${slugify(draft.id || draft.name) || 'new-app'}`;
+  const previewAppId = slugify(draft.id || draft.name) || 'preview-app';
+  const previewData = useMemo(
+    () =>
+      buildPreviewSiteData(siteData, {
+        app: {
+          ...draft,
+          id: previewAppId,
+          name: draft.name.trim() || 'App Preview',
+        },
+        forcePublishPreviewTargets: true,
+      }),
+    [siteData, draft, previewAppId]
+  );
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[20rem_minmax(0,1fr)] gap-6 items-start">
       {/* Left list */}
       <div className="rounded-2xl border border-line bg-paper p-4 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-medium text-sm">Danh sách ứng dụng ({sortedApps.length})</h2>
-          <button
-            type="button"
-            onClick={startNewApp}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-ink text-paper text-xs hover:bg-accent transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Thêm App
-          </button>
+          <div className="flex items-center gap-1.5">
+            {onOpenJsonImport && (
+              <button
+                type="button"
+                onClick={onOpenJsonImport}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-line text-xs hover:border-ink transition-colors"
+                title="Tạo hoặc cập nhật bằng file JSON"
+              >
+                <FileCode2 className="w-3.5 h-3.5" />
+                JSON
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={startNewApp}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-ink text-paper text-xs hover:bg-accent transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Thêm App
+            </button>
+          </div>
         </div>
 
         <div className="space-y-2 max-h-[65vh] overflow-y-auto pr-1">
@@ -396,6 +462,14 @@ export const AppsManager: React.FC<AppsManagerProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-line text-xs hover:border-ink transition-colors"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              Xem trước thực tế
+            </button>
             {!isNew && (
               <>
                 <button
@@ -829,6 +903,19 @@ export const AppsManager: React.FC<AppsManagerProps> = ({
           setPendingDiscardAction(null);
           action?.();
         }}
+      />
+
+      <LivePreviewModal
+        open={previewOpen}
+        title={`Xem trước: ${draft.name || 'Ứng dụng mới'}`}
+        previewData={previewData}
+        initialTarget={{
+          mode: 'app-card',
+          appId: previewAppId,
+          route: linkedGroup?.pages[0]?.route,
+          isDraftHidden: draft.published === false,
+        }}
+        onClose={() => setPreviewOpen(false)}
       />
     </div>
   );

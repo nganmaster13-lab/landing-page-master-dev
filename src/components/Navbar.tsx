@@ -9,6 +9,7 @@ interface NavbarProps {
   isAppDocument: boolean;
   navigate: (route: PageRoute, anchor?: string) => void;
   scrollToSection: (id: string) => void;
+  embedded?: boolean;
 }
 
 const sections = [
@@ -17,7 +18,12 @@ const sections = [
   { id: 'faq', label: 'FAQ' },
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({ isAppDocument, navigate, scrollToSection }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  isAppDocument,
+  navigate,
+  scrollToSection,
+  embedded = false,
+}) => {
   const { siteData } = useSiteData();
   const { company, brandLogoUrl } = siteData.settings;
   const [scrolled, setScrolled] = useState(false);
@@ -25,10 +31,11 @@ export const Navbar: React.FC<NavbarProps> = ({ isAppDocument, navigate, scrollT
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
+    if (embedded) return;
     const handleScroll = () => setScrolled(window.scrollY > 8);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [embedded]);
 
   const goTo = (e: React.MouseEvent, id: string) => {
     e.preventDefault();
@@ -38,11 +45,13 @@ export const Navbar: React.FC<NavbarProps> = ({ isAppDocument, navigate, scrollT
 
   return (
     <motion.header
-      initial={reduceMotion || isAppDocument ? false : { y: -70 }}
+      initial={reduceMotion || isAppDocument || embedded ? false : { y: -70 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed top-0 inset-x-0 z-50 bg-paper/95 backdrop-blur-sm transition-colors ${
-        scrolled || mobileMenuOpen ? 'border-b border-line shadow-[0_8px_30px_rgba(29,28,26,0.04)]' : 'border-b border-transparent'
+      className={`${embedded ? 'sticky top-0 z-30' : 'fixed top-0 inset-x-0 z-50'} bg-paper/95 backdrop-blur-sm transition-colors ${
+        scrolled || mobileMenuOpen || embedded
+          ? 'border-b border-line shadow-[0_8px_30px_rgba(29,28,26,0.04)]'
+          : 'border-b border-transparent'
       }`}
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
