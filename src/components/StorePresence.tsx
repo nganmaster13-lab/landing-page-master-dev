@@ -1,30 +1,32 @@
 import React from 'react';
-import db from '../data/db.json';
 import { ArrowUpRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
+import { useSiteData } from '../context/SiteDataContext';
 import { Reveal } from './Reveal';
 
-const stores = [
-  {
-    key: 'appStore',
-    config: db.stores.appStore,
-    blurb: 'Everything we make for iPhone and iPad, in one place.',
-  },
-  {
-    key: 'googlePlay',
-    config: db.stores.googlePlay,
-    blurb: 'Browse our Android apps on Google Play.',
-  },
-].filter(({ config }) => config.isConfigured);
-
 export const StorePresence: React.FC = () => {
+  const { siteData } = useSiteData();
+  const { metrics, stores: storeConfigs } = siteData.settings;
   const reduceMotion = useReducedMotion();
+
+  const stores = [
+    {
+      key: 'appStore',
+      config: storeConfigs.appStore,
+      blurb: 'Everything we make for iPhone and iPad, in one place.',
+    },
+    {
+      key: 'googlePlay',
+      config: storeConfigs.googlePlay,
+      blurb: 'Browse our Android apps on Google Play.',
+    },
+  ].filter(({ config }) => config.isConfigured);
 
   return (
     <section id="stores" className="bg-ink text-paper scroll-mt-16">
       <div className="max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-24">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-10">
-          {db.metrics.map((metric, index) => (
+          {metrics.map((metric, index) => (
             <motion.div
               key={metric.id}
               className="pr-6"

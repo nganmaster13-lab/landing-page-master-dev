@@ -1,16 +1,18 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { DocumentNavItem, LegalDocument, PageRoute } from '../types';
+import type { DocumentNavItem, PageRoute, StoredLegalDocument } from '../types';
+import { MarkdownContent } from './MarkdownContent';
 import { Reveal } from './Reveal';
 
 interface LegalPageProps {
   title: string;
-  document: LegalDocument;
-  navigate: (route: PageRoute) => void;
+  document: StoredLegalDocument;
+  navigate: (route: PageRoute, anchor?: string) => void;
   currentRoute?: PageRoute;
   eyebrow?: string;
   documentNav?: DocumentNavItem[];
+  isPreview?: boolean;
 }
 
 export const LegalPage: React.FC<LegalPageProps> = ({
@@ -20,6 +22,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
   currentRoute,
   eyebrow,
   documentNav,
+  isPreview = false,
 }) => {
   const reduceMotion = useReducedMotion();
   const dateParts = [
@@ -28,56 +31,58 @@ export const LegalPage: React.FC<LegalPageProps> = ({
   ].filter(Boolean);
 
   return (
-    <article className="pt-32 pb-24">
+    <article className={isPreview ? 'pt-6 pb-12' : 'pt-32 pb-24'}>
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="no-print flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <a
-            href="/"
-            onClick={(event) => {
-              event.preventDefault();
-              navigate('/');
-            }}
-            className="inline-flex w-fit items-center gap-2 text-sm text-muted hover:text-ink transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Master Dev
-          </a>
+        {!isPreview && (
+          <div className="no-print flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <a
+              href="/"
+              onClick={(event) => {
+                event.preventDefault();
+                navigate('/');
+              }}
+              className="inline-flex w-fit items-center gap-2 text-sm text-muted hover:text-ink transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to Master Dev
+            </a>
 
-          {documentNav && documentNav.length > 0 && (
-            <nav aria-label={`${eyebrow ?? 'App'} documents`}>
-              <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                {documentNav.map((item) => {
-                  const isActive = item.route === currentRoute;
-                  return (
-                    <li key={item.route}>
-                      <a
-                        href={item.route}
-                        onClick={(event) => {
-                          event.preventDefault();
-                          navigate(item.route);
-                        }}
-                        aria-current={isActive ? 'page' : undefined}
-                        className={`border-b pb-1 transition-colors ${
-                          isActive
-                            ? 'border-ink text-ink'
-                            : 'border-transparent text-muted hover:text-ink'
-                        }`}
-                      >
-                        {item.label}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-          )}
-        </div>
+            {documentNav && documentNav.length > 0 && (
+              <nav aria-label={`${eyebrow ?? 'App'} documents`}>
+                <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                  {documentNav.map((item) => {
+                    const isActive = item.route === currentRoute;
+                    return (
+                      <li key={item.route}>
+                        <a
+                          href={item.route}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            navigate(item.route);
+                          }}
+                          aria-current={isActive ? 'page' : undefined}
+                          className={`border-b pb-1 transition-colors ${
+                            isActive
+                              ? 'border-ink text-ink'
+                              : 'border-transparent text-muted hover:text-ink'
+                          }`}
+                        >
+                          {item.label}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            )}
+          </div>
+        )}
 
         <motion.header
-          initial={reduceMotion || documentNav ? false : { opacity: 0, y: 20 }}
+          initial={reduceMotion || documentNav || isPreview ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduceMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-8 pb-10 border-b border-line"
+          className={`${isPreview ? 'mt-2' : 'mt-8'} pb-10 border-b border-line`}
         >
           {eyebrow && (
             <p className="mb-3 text-sm font-medium uppercase tracking-[0.18em] text-accent">
@@ -103,14 +108,18 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             </nav>
           )}
 
-          <Reveal className="min-w-0 max-w-2xl" animateOnEnter={!documentNav}>
-            <div className="space-y-4 text-lg leading-relaxed">{doc.introduction}</div>
+          <Reveal className="min-w-0 max-w-2xl" animateOnEnter={!documentNav && !isPreview}>
+            <div className="text-lg leading-relaxed">
+              <MarkdownContent content={doc.introduction} navigate={navigate} />
+            </div>
 
             {doc.sections.map((section) => (
               <section key={section.id} id={section.id} className="mt-12 scroll-mt-24">
-                <h2 id={`${section.id}-title`} className="text-xl font-medium">{section.title}</h2>
-                <div className="mt-3 space-y-4 text-muted leading-relaxed whitespace-pre-line">
-                  {section.content}
+                <h2 id={`${section.id}-title`} className="text-xl font-medium">
+                  {section.title}
+                </h2>
+                <div className="mt-3 text-muted leading-relaxed">
+                  <MarkdownContent content={section.content} navigate={navigate} />
                 </div>
               </section>
             ))}

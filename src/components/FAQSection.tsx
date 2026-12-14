@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import db from '../data/db.json';
 import { Plus } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useSiteData } from '../context/SiteDataContext';
 import { Reveal } from './Reveal';
 
 export const FAQSection: React.FC = () => {
+  const { siteData } = useSiteData();
+  const { faq } = siteData.settings;
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const reduceMotion = useReducedMotion();
 
@@ -16,7 +18,7 @@ export const FAQSection: React.FC = () => {
         </Reveal>
 
         <div className="border-t border-line">
-          {db.faq.map((item, idx) => {
+          {faq.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
               <motion.div

@@ -1,43 +1,28 @@
-# Master Dev — studio website
+# Master Dev — studio website & live Admin CMS
 
-Landing page, Privacy Policy (`/policy`), Terms of Service (`/terms`) and app-specific
-Child Safety Standards (`/child-safety-standards`) for the Master Dev app studio.
+Landing page, Privacy Policy (`/policy`), Terms of Service (`/terms`), app-specific
+legal/support pages (`/yestero/*`, `/conduit-bending/*`, `/star-finder/*`, `/potto/*`, `/speaker-remote/*`, plus any app added later via `/admin`), and the `/admin` portal backed by **Cloud Firestore** and **Cloudflare R2**.
 
 ## Run locally
 
-Prerequisites: Node.js
+Prerequisites: Node.js 22+
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # production build in dist/
+npm run dev      # http://localhost:3000 (Admin at /admin)
+npm run build    # production build in dist/ + prerendered static legal routes
+npm test         # run automated unit/integration tests
 ```
+
+## Live CMS & Asset Storage (`/admin`)
+
+- **Firestore** stores studio settings, apps, app-specific legal/support documents, and studio legal pages (`site/settings`, `apps/*`, `app_legal_groups/*`, `studio_legal/*`).
+- **Cloudflare R2** stores app icons, cover images, screenshots, and brand logo, uploaded directly from `/admin` through the Netlify Function `/api/r2/*` (also mounted in `npm run dev`).
+- Existing bundled data in `src/data/db.json` and `src/data/legal/*.ts` remains as an instant zero-downtime fallback before Firestore is seeded.
+
+See [`ADMIN_SETUP.md`](ADMIN_SETUP.md) for the complete step-by-step setup guide for Firebase, Cloudflare R2, Netlify Environment Variables, and asset migration.
 
 ## Deploy to Netlify
 
-The repository includes [`netlify.toml`](netlify.toml), which configures Netlify to run
-`npm run build` and publish the generated `dist` directory. Client-side routes such as
-`/policy` and `/terms` are redirected to `index.html` so they also work when opened directly.
-
-After connecting the GitHub repository, trigger a new deploy. If the Netlify UI contains
-older build settings, use `npm run build` as the build command and `dist` as the publish directory.
-
-## Configuration
-
-All content lives in [`src/data/db.json`](src/data/db.json). There is no config UI on the site — edit the file and rebuild. [`src/data/db.template.json`](src/data/db.template.json) shows the structure, including a template for adding a new app.
-
-| Key | What it controls |
-| --- | --- |
-| `company` | Studio name, legal name, headline (`tagline`), intro text (`subtagline`), contact `email`, location, working hours |
-| `stores.appStore.url` | Apple destination used by App Store links when `isConfigured` is true |
-| `stores.googlePlay.url` | Google Play destination used by store badges, the store section and footer |
-| `metrics` | The four numbers in the dark band |
-| `products` | App cards. Each has its own `appStoreUrl` / `googlePlayUrl`, icon, cover image and details for the popup |
-| `pillars` | "How we work" list (`icon` is no longer used) |
-| `faq` | Questions section |
-| `policyDocument`, `termsDocument` | Text of the `/policy` and `/terms` pages |
-| `childSafetyStandardsDocument` | Google Play child-safety standards for Reports Unfollowers Followers at `/child-safety-standards` |
-
-Product filter tabs match on `product.category` — if you add a new category, add it to the `categories` list in [`src/components/ProductSection.tsx`](src/components/ProductSection.tsx).
-
-Colors and fonts are defined as theme tokens at the top of [`src/index.css`](src/index.css).
+The repository includes [`netlify.toml`](netlify.toml), which runs `npm run build`, publishes `dist`, and deploys the R2 API function at `netlify/functions/r2.mts` (`/api/r2/*`).
+Client-side routes such as `/admin`, `/policy`, and newly added `/<new-app>/policy` routes fall back to `index.html`.

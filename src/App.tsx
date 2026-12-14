@@ -1,37 +1,56 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { PageRoute } from './types';
-import db from './data/db.json';
 import { SHOW_OUR_APPS, appsSection } from './config';
-import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
-import { ProductSection } from './components/ProductSection';
-import { StorePresence } from './components/StorePresence';
+import { SiteDataProvider, useSiteData } from './context/SiteDataContext';
+import { ContactSection } from './components/ContactSection';
 import { EngineeringPillars } from './components/EngineeringPillars';
 import { FAQSection } from './components/FAQSection';
-import { ContactSection } from './components/ContactSection';
-import { LegalPage } from './components/LegalPage';
 import { Footer } from './components/Footer';
-import { appDocumentGroups } from './data/appDocuments';
-import { getPageRoute } from './routes';
+import { Hero } from './components/Hero';
+import { LegalPage } from './components/LegalPage';
+import { Navbar } from './components/Navbar';
+import { ProductSection } from './components/ProductSection';
+import { StorePresence } from './components/StorePresence';
+import { getPageRoute, normalizeRoutePath } from './routes';
+import type { AppDocumentGroup, PageRoute } from './types';
 
-export default function App({ initialRoute }: { initialRoute: PageRoute }) {
+const AdminPage = React.lazy(() => import('./components/admin/AdminPage'));
+
+function AppShell({ initialRoute }: { initialRoute: PageRoute }) {
   const [currentRoute, setCurrentRoute] = useState(initialRoute);
   const reduceMotion = useReducedMotion();
-  const appDocuments = appDocumentGroups.find(({ pages }) =>
-    pages.some((page) => page.route === currentRoute)
-  );
-  const appPage = appDocuments?.pages.find((page) => page.route === currentRoute);
-  const pageTitle = appDocuments && appPage
-    ? `${appDocuments.appName} ${appPage.title}`
-    : 'Master Dev - Mobile App Studio';
+  const { siteData, aliasRules, isLoadingRemote, findLegalTarget } = useSiteData();
+
+  const canonicalRoute = normalizeRoutePath(currentRoute, aliasRules);
+  const isAdminRoute = canonicalRoute === '/admin';
+  const legalTarget = !isAdminRoute && canonicalRoute !== '/' ? findLegalTarget(canonicalRoute) : null;
+
+  const appDocuments: AppDocumentGroup | undefined =
+    legalTarget?.kind === 'app'
+      ? {
+          appId: legalTarget.group.appId,
+          appName: legalTarget.group.appName,
+          pages: legalTarget.group.pages,
+        }
+      : undefined;
+
+  const { company, brandLogoUrl } = siteData.settings;
+  const pageTitle = isAdminRoute
+    ? `Admin — ${company.name}`
+    : legalTarget?.kind === 'app'
+      ? `${legalTarget.group.appName} ${legalTarget.page.title}`
+      : legalTarget?.kind === 'studio'
+        ? `${legalTarget.page.title} — ${company.name}`
+        : `${company.name} - Mobile App Studio`;
 
   useEffect(() => {
     const handleLocationChange = () => {
-      const route = getPageRoute(window.location.pathname, window.location.hash);
-      if (route !== currentRoute) {
+      const route = getPageRoute(window.location.pathname, window.location.hash, aliasRules);
+      if (route !== canonicalRoute) {
         setCurrentRoute(route);
-        window.scrollTo({ top: 0 });
+        if (!window.location.hash || window.location.hash.startsWith('#/')) {
+          window.scrollTo({ top: 0 });
+        }
       }
     };
 
@@ -41,50 +60,85 @@ export default function App({ initialRoute }: { initialRoute: PageRoute }) {
       window.removeEventListener('popstate', handleLocationChange);
       window.removeEventListener('hashchange', handleLocationChange);
     };
-  }, [currentRoute]);
+  }, [aliasRules, canonicalRoute]);
 
   useEffect(() => {
     document.title = pageTitle;
   }, [pageTitle]);
 
-  const navigate = (route: PageRoute) => {
-    setCurrentRoute(route);
-    try {
-      window.history.pushState({}, '', route);
-    } catch {
-      // Fallback for sandboxed iframes that may restrict pushState
-      window.location.hash = route;
+  useEffect(() => {
+    if (!brandLogoUrl) return;
+    const iconLink = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (iconLink && iconLink.getAttribute('href') !== brandLogoUrl) {
+      iconLink.href = brandLogoUrl;
     }
-    window.scrollTo({ top: 0 });
+  }, [brandLogoUrl]);
+
+  const navigate = (route: PageRoute, anchor?: string) => {
+    const nextRoute = normalizeRoutePath(route, aliasRules);
+    const targetUrl = anchor ? `${nextRoute}#${anchor}` : nextRoute;
+    setCurrentRoute(nextRoute);
+    try {
+      window.history.pushState({}, '', targetUrl);
+    } catch {
+      window.location.hash = targetUrl;
+    }
+    if (anchor) {
+      setTimeout(() => {
+        document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+    } else {
+      window.scrollTo({ top: 0 });
+    }
   };
 
   const scrollToSection = (id: string) => {
     const scroll = () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-    if (currentRoute !== '/') {
+    if (canonicalRoute !== '/') {
       navigate('/');
-      setTimeout(scroll, 100);
+      setTimeout(scroll, 120);
     } else {
       scroll();
     }
   };
 
+  if (isAdminRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-paper text-ink flex items-center justify-center p-6 text-sm text-muted">
+            Đang tải trang quản trị...
+          </div>
+        }
+      >
+        <AdminPage navigate={navigate} />
+      </Suspense>
+    );
+  }
+
+  const isUnknownRoute = canonicalRoute !== '/' && !legalTarget;
+
   return (
     <div className="min-h-screen bg-paper text-ink flex flex-col">
-      <Navbar isAppDocument={!!appPage} navigate={navigate} scrollToSection={scrollToSection} />
+      <Navbar
+        isAppDocument={legalTarget?.kind === 'app'}
+        navigate={navigate}
+        scrollToSection={scrollToSection}
+      />
 
       <main className="flex-1 overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={currentRoute}
+            key={canonicalRoute}
             initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
-            {currentRoute === '/' && (
+            {canonicalRoute === '/' && (
               <>
                 <Hero onExploreApps={() => scrollToSection(appsSection.id)} />
-                {SHOW_OUR_APPS && <ProductSection />}
+                {SHOW_OUR_APPS && <ProductSection navigate={navigate} />}
                 <StorePresence />
                 <EngineeringPillars />
                 <FAQSection />
@@ -92,37 +146,72 @@ export default function App({ initialRoute }: { initialRoute: PageRoute }) {
               </>
             )}
 
-            {currentRoute === '/policy' && (
-              <LegalPage title="Privacy Policy" document={db.policyDocument} navigate={navigate} />
-            )}
-
-            {currentRoute === '/terms' && (
-              <LegalPage title="Terms of Service" document={db.termsDocument} navigate={navigate} />
-            )}
-
-            {currentRoute === '/child-safety-standards' && (
+            {legalTarget?.kind === 'studio' && (
               <LegalPage
-                title="Child Safety Standards"
-                document={db.childSafetyStandardsDocument}
+                title={legalTarget.page.title}
+                document={legalTarget.page.document}
                 navigate={navigate}
               />
             )}
 
-            {appDocuments && appPage && (
+            {legalTarget?.kind === 'app' && (
               <LegalPage
-                title={appPage.title}
-                eyebrow={appDocuments.appName}
-                document={appPage.document}
-                documentNav={appDocuments.pages}
-                currentRoute={currentRoute}
+                title={legalTarget.page.title}
+                eyebrow={legalTarget.group.appName}
+                document={legalTarget.page.document}
+                documentNav={legalTarget.group.pages}
+                currentRoute={legalTarget.page.route}
                 navigate={navigate}
               />
+            )}
+
+            {isUnknownRoute && (
+              <section className="pt-36 pb-28 max-w-3xl mx-auto px-5 sm:px-8">
+                {isLoadingRemote ? (
+                  <div className="space-y-4">
+                    <div className="h-5 w-32 rounded bg-paper-2 animate-pulse" />
+                    <div className="h-14 w-2/3 rounded bg-paper-2 animate-pulse" />
+                    <div className="h-4 w-full rounded bg-paper-2 animate-pulse mt-8" />
+                    <div className="h-4 w-5/6 rounded bg-paper-2 animate-pulse" />
+                  </div>
+                ) : (
+                  <div>
+                    <p className="text-sm uppercase tracking-[0.18em] text-accent font-medium">404</p>
+                    <h1 className="font-serif text-5xl sm:text-6xl tracking-tight mt-3">
+                      Page not found
+                    </h1>
+                    <p className="text-muted mt-4 leading-relaxed">
+                      The page <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-sm text-ink">{canonicalRoute}</code> does not exist or has not been published yet.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/')}
+                      className="mt-8 px-6 py-2.5 rounded-full bg-ink text-paper text-sm hover:bg-accent transition-colors"
+                    >
+                      Back to {company.name}
+                    </button>
+                  </div>
+                )}
+              </section>
             )}
           </motion.div>
         </AnimatePresence>
       </main>
 
-      <Footer appDocuments={appDocuments} showAppDirectory={currentRoute === '/'} navigate={navigate} scrollToSection={scrollToSection} />
+      <Footer
+        appDocuments={appDocuments}
+        showAppDirectory={canonicalRoute === '/'}
+        navigate={navigate}
+        scrollToSection={scrollToSection}
+      />
     </div>
+  );
+}
+
+export default function App({ initialRoute }: { initialRoute: PageRoute }) {
+  return (
+    <SiteDataProvider>
+      <AppShell initialRoute={initialRoute} />
+    </SiteDataProvider>
   );
 }

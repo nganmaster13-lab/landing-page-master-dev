@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 export interface CompanyInfo {
   name: string;
   legalName: string;
@@ -57,6 +55,12 @@ export interface AppProduct {
   updatedOn?: string;
 }
 
+export interface StoredAppProduct extends AppProduct {
+  order: number;
+  published: boolean;
+  updatedAt?: string;
+}
+
 export interface EngineeringPillar {
   icon: string;
   title: string;
@@ -68,36 +72,86 @@ export interface FAQItem {
   answer: string;
 }
 
-export interface PolicySection {
+export interface StoredPolicySection {
   id: string;
   title: string;
-  content: ReactNode;
+  content: string;
 }
 
-export interface LegalDocument {
+export interface StoredLegalDocument {
   lastUpdated?: string;
   effectiveDate?: string;
   company: string;
   contactEmail: string;
-  introduction: ReactNode;
-  sections: PolicySection[];
+  introduction: string;
+  sections: StoredPolicySection[];
 }
+
+export type PolicySection = StoredPolicySection;
+export type LegalDocument = StoredLegalDocument;
 
 export interface DocumentNavItem {
   label: string;
   route: PageRoute;
 }
 
-export interface AppDocumentPage extends DocumentNavItem {
-  route: AppDocumentRoute;
+export interface StoredAppDocumentPage extends DocumentNavItem {
+  id: string;
   title: string;
-  document: LegalDocument;
+  hideInDirectory?: boolean;
+  document: StoredLegalDocument;
+}
+
+export type AppDocumentPage = StoredAppDocumentPage;
+
+export interface StoredAppLegalGroup {
+  id: string;
+  appId: string;
+  appName: string;
+  slug: string;
+  routeAliases?: string[];
+  order: number;
+  published: boolean;
+  pages: StoredAppDocumentPage[];
+  updatedAt?: string;
 }
 
 export interface AppDocumentGroup {
   appId: string;
   appName: string;
   pages: AppDocumentPage[];
+}
+
+export interface StoredStudioLegalPage {
+  id: string;
+  route: string;
+  title: string;
+  label: string;
+  linkedAppId?: string;
+  linkedAppName?: string;
+  showInFooter: boolean;
+  order: number;
+  document: StoredLegalDocument;
+  updatedAt?: string;
+}
+
+export interface SiteSettings {
+  company: CompanyInfo;
+  brandLogoUrl: string;
+  stores: StoresConfig;
+  metrics: MetricItem[];
+  pillars: EngineeringPillar[];
+  faq: FAQItem[];
+  initialized?: boolean;
+  seeded?: boolean;
+  updatedAt?: string;
+}
+
+export interface SiteData {
+  settings: SiteSettings;
+  apps: StoredAppProduct[];
+  appLegalGroups: StoredAppLegalGroup[];
+  studioLegalPages: StoredStudioLegalPage[];
 }
 
 export interface DatabaseSchema {
@@ -107,18 +161,10 @@ export interface DatabaseSchema {
   products: AppProduct[];
   pillars: EngineeringPillar[];
   faq: FAQItem[];
-  policyDocument: LegalDocument;
-  termsDocument: LegalDocument;
-  childSafetyStandardsDocument: LegalDocument;
+  policyDocument: StoredLegalDocument;
+  termsDocument: StoredLegalDocument;
+  childSafetyStandardsDocument: StoredLegalDocument;
 }
 
-type AppDocumentRoute =
-  | '/potto'
-  | `/${'yestero' | 'conduit-bending' | 'star-finder' | 'potto' | 'speaker-remote'}/${'support' | 'policy' | 'terms'}`;
-
-export type PageRoute =
-  | "/"
-  | "/policy"
-  | "/terms"
-  | "/child-safety-standards"
-  | AppDocumentRoute;
+/** Canonical route string, e.g. '/', '/admin', '/policy', '/<slug>/<page>' */
+export type PageRoute = string;

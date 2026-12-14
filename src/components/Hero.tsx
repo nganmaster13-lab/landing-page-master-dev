@@ -1,14 +1,16 @@
 import React from 'react';
 import { ArrowDown } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
+import { useSiteData } from '../context/SiteDataContext';
 import { StoreBadges } from './StoreBadges';
-import db from '../data/db.json';
 
 interface HeroProps {
   onExploreApps: () => void;
 }
 
 export const Hero: React.FC<HeroProps> = ({ onExploreApps }) => {
+  const { siteData } = useSiteData();
+  const { company } = siteData.settings;
   const reduceMotion = useReducedMotion();
   const item = {
     hidden: reduceMotion ? { opacity: 1 } : { opacity: 0, y: 26 },
@@ -28,7 +30,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreApps }) => {
           transition={{ duration: reduceMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="text-sm text-muted mb-8"
         >
-          {db.company.badge} · since {db.company.founded}
+          {company.badge} · since {company.founded}
         </motion.p>
 
         <motion.h1
@@ -36,7 +38,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreApps }) => {
           transition={{ duration: reduceMotion ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] }}
           className="font-serif text-[44px] leading-[1.02] sm:text-7xl lg:text-[88px] tracking-tight max-w-4xl"
         >
-          {db.company.tagline}
+          {company.tagline}
         </motion.h1>
 
         <motion.div
@@ -45,7 +47,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreApps }) => {
           className="mt-10 grid gap-10 md:grid-cols-[1fr_auto] md:items-end"
         >
           <p className="text-lg sm:text-xl text-muted leading-relaxed max-w-xl">
-            {db.company.subtagline}
+            {company.subtagline}
           </p>
 
           <div className="flex flex-col gap-4 md:items-end">

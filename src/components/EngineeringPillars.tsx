@@ -1,9 +1,11 @@
 import React from 'react';
-import db from '../data/db.json';
 import { motion, useReducedMotion } from 'motion/react';
+import { useSiteData } from '../context/SiteDataContext';
 import { Reveal } from './Reveal';
 
 export const EngineeringPillars: React.FC = () => {
+  const { siteData } = useSiteData();
+  const { pillars } = siteData.settings;
   const reduceMotion = useReducedMotion();
 
   return (
@@ -17,7 +19,7 @@ export const EngineeringPillars: React.FC = () => {
         </Reveal>
 
         <ol className="border-t border-line">
-          {db.pillars.map((pillar, idx) => (
+          {pillars.map((pillar, idx) => (
             <motion.li
               key={pillar.title}
               initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: 24 }}

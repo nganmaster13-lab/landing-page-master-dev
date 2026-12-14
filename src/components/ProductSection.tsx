@@ -1,28 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import db from '../data/db.json';
-import { appLegalDirectory } from '../data/appDocuments';
-import { AppProduct } from '../types';
 import { ArrowUpRight, Star, X } from 'lucide-react';
+import { useSiteData } from '../context/SiteDataContext';
+import type { AppProduct, PageRoute } from '../types';
 import { AppLegalLinks } from './AppLegalLinks';
 
-const products = db.products as AppProduct[];
-
-const categories = [
-  { id: 'all', label: 'All' },
-  ...Array.from(new Set(products.map((app) => app.category))).map((category) => ({
-    id: category,
-    label: category,
-  })),
-];
-
-function ProductLegalLinks({ app }: { app: AppProduct }) {
+function ProductLegalLinks({
+  app,
+  navigate,
+}: {
+  app: AppProduct;
+  navigate?: (route: PageRoute, anchor?: string) => void;
+}) {
+  const { appLegalDirectory } = useSiteData();
   const documents = appLegalDirectory.find(({ appId }) => appId === app.id);
   if (!documents) return null;
 
   return (
     <nav aria-label={`${app.name} legal and support`} className="mt-4 border-t border-line pt-2">
-      <AppLegalLinks links={documents.links} />
+      <AppLegalLinks links={documents.links} navigate={navigate} />
     </nav>
   );
 }
@@ -39,10 +35,34 @@ const StoreLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href
   </a>
 );
 
-export const ProductSection: React.FC = () => {
+interface ProductSectionProps {
+  navigate?: (route: PageRoute, anchor?: string) => void;
+}
+
+export const ProductSection: React.FC<ProductSectionProps> = ({ navigate }) => {
+  const { publishedApps } = useSiteData();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeApp, setActiveApp] = useState<AppProduct | null>(null);
   const reduceMotion = useReducedMotion();
+
+  const categories = useMemo(
+    () => [
+      { id: 'all', label: 'All' },
+      ...Array.from(new Set(publishedApps.map((app) => app.category).filter(Boolean))).map(
+        (category) => ({
+          id: category,
+          label: category,
+        })
+      ),
+    ],
+    [publishedApps]
+  );
+
+  useEffect(() => {
+    if (selectedCategory !== 'all' && !categories.some((c) => c.id === selectedCategory)) {
+      setSelectedCategory('all');
+    }
+  }, [categories, selectedCategory]);
 
   useEffect(() => {
     if (!activeApp) return;
@@ -51,8 +71,12 @@ export const ProductSection: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [activeApp]);
 
-  const filteredProducts = products.filter(
-    (app) => selectedCategory === 'all' || app.category === selectedCategory
+  const filteredProducts = useMemo(
+    () =>
+      publishedApps.filter(
+        (app) => selectedCategory === 'all' || app.category === selectedCategory
+      ),
+    [publishedApps, selectedCategory]
   );
 
   return (
@@ -72,7 +96,7 @@ export const ProductSection: React.FC = () => {
             </p>
           </div>
 
-          {products.length > 1 && (
+          {publishedApps.length > 1 && (
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
               {categories.map((cat) => (
                 <button
@@ -95,7 +119,7 @@ export const ProductSection: React.FC = () => {
         <motion.div
           layout
           className={`grid grid-cols-1 gap-x-10 gap-y-16 ${
-            products.length > 1 ? 'md:grid-cols-2' : 'max-w-4xl'
+            publishedApps.length > 1 ? 'md:grid-cols-2' : 'max-w-4xl'
           }`}
         >
           <AnimatePresence mode="popLayout">
@@ -134,26 +158,26 @@ export const ProductSection: React.FC = () => {
                 </motion.button>
 
                 <div className="mt-5 flex items-start gap-4">
-                <img
-                  src={app.icon}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="w-12 h-12 rounded-[12px] object-cover shrink-0"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <h3 className="text-xl font-medium">{app.name}</h3>
-                    {app.rating ? (
-                      <span className="flex items-center gap-1 text-sm text-muted shrink-0">
-                        <Star className="w-3.5 h-3.5 fill-current" />
-                        {app.rating}
-                      </span>
-                    ) : app.downloads ? (
-                      <span className="text-sm text-muted shrink-0">{app.downloads} installs</span>
-                    ) : null}
+                  <img
+                    src={app.icon}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="w-12 h-12 rounded-[12px] object-cover shrink-0 bg-paper-2"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <h3 className="text-xl font-medium">{app.name}</h3>
+                      {app.rating ? (
+                        <span className="flex items-center gap-1 text-sm text-muted shrink-0">
+                          <Star className="w-3.5 h-3.5 fill-current" />
+                          {app.rating}
+                        </span>
+                      ) : app.downloads ? (
+                        <span className="text-sm text-muted shrink-0">{app.downloads} installs</span>
+                      ) : null}
+                    </div>
+                    <p className="text-sm text-muted">{app.category} · {app.platforms.join(', ')}</p>
                   </div>
-                  <p className="text-sm text-muted">{app.category} · {app.platforms.join(', ')}</p>
-                </div>
                 </div>
 
                 <p className="mt-4 leading-relaxed">{app.tagline}</p>
@@ -169,7 +193,7 @@ export const ProductSection: React.FC = () => {
                     Details
                   </button>
                 </div>
-                <ProductLegalLinks app={app} />
+                <ProductLegalLinks app={app} navigate={navigate} />
               </motion.article>
             ))}
           </AnimatePresence>
@@ -198,86 +222,97 @@ export const ProductSection: React.FC = () => {
               className="bg-paper w-full sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-6 sm:p-8 relative"
             >
               <button
-              type="button"
-              onClick={() => setActiveApp(null)}
-              className="absolute top-4 right-4 p-2 text-muted hover:text-ink"
-              aria-label="Close"
-            >
-              <X className="w-5 h-5" />
+                type="button"
+                onClick={() => setActiveApp(null)}
+                className="absolute top-4 right-4 p-2 text-muted hover:text-ink"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
               </button>
 
-            <div className="flex items-center gap-4 pr-8">
-              <img
-                src={activeApp.icon}
-                alt=""
-                referrerPolicy="no-referrer"
-                className="w-14 h-14 rounded-[14px] object-cover"
-              />
-              <div>
-                <h3 className="font-serif text-3xl leading-tight">{activeApp.name}</h3>
-                <p className="text-sm text-muted">{activeApp.category}</p>
-              </div>
-            </div>
-
-            <dl className={`mt-6 grid border-y border-line text-sm ${activeApp.downloads ? 'grid-cols-3' : 'grid-cols-2'}`}>
-              {activeApp.downloads && (
-                <div className="py-3">
-                  <dt className="text-muted">Installs</dt>
-                  <dd>{activeApp.downloads}</dd>
+              <div className="flex items-center gap-4 pr-8">
+                <img
+                  src={activeApp.icon}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="w-14 h-14 rounded-[14px] object-cover bg-paper-2"
+                />
+                <div>
+                  <h3 className="font-serif text-3xl leading-tight">{activeApp.name}</h3>
+                  <p className="text-sm text-muted">{activeApp.category}</p>
                 </div>
+              </div>
+
+              <dl className={`mt-6 grid border-y border-line text-sm ${activeApp.downloads ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                {activeApp.downloads && (
+                  <div className="py-3">
+                    <dt className="text-muted">Installs</dt>
+                    <dd>{activeApp.downloads}</dd>
+                  </div>
+                )}
+                <div className={`py-3 ${activeApp.downloads ? 'border-l border-line pl-4' : ''}`}>
+                  <dt className="text-muted">Version</dt>
+                  <dd>{activeApp.version ?? '—'}</dd>
+                </div>
+                <div className="py-3 border-l border-line pl-4">
+                  <dt className="text-muted">Updated</dt>
+                  <dd>{activeApp.updatedOn ?? '—'}</dd>
+                </div>
+              </dl>
+
+              <p className="mt-6 leading-relaxed">{activeApp.description}</p>
+
+              {activeApp.screenshot && (
+                <img
+                  src={activeApp.screenshot}
+                  alt={`${activeApp.name} app preview`}
+                  referrerPolicy="no-referrer"
+                  className="mt-6 w-full rounded-xl bg-paper-2"
+                />
               )}
-              <div className={`py-3 ${activeApp.downloads ? 'border-l border-line pl-4' : ''}`}>
-                <dt className="text-muted">Version</dt>
-                <dd>{activeApp.version ?? '—'}</dd>
-              </div>
-              <div className="py-3 border-l border-line pl-4">
-                <dt className="text-muted">Updated</dt>
-                <dd>{activeApp.updatedOn ?? '—'}</dd>
-              </div>
-            </dl>
 
-            <p className="mt-6 leading-relaxed">{activeApp.description}</p>
+              <ul className="mt-6 space-y-2 text-[15px]">
+                {activeApp.highlights.map((hl) => (
+                  <li key={hl} className="flex gap-3">
+                    <span className="text-accent">—</span>
+                    <span>{hl}</span>
+                  </li>
+                ))}
+              </ul>
 
-            {activeApp.screenshot && (
-              <img
-                src={activeApp.screenshot}
-                alt={`${activeApp.name} app preview`}
-                className="mt-6 w-full rounded-xl bg-paper-2"
+              <div className="mt-8 flex flex-wrap gap-3">
+                {activeApp.appStoreUrl && (
+                  <a
+                    href={activeApp.appStoreUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-5 py-2.5 rounded-full bg-ink text-paper text-sm hover:bg-accent transition-colors"
+                  >
+                    App Store
+                  </a>
+                )}
+                {activeApp.googlePlayUrl && (
+                  <a
+                    href={activeApp.googlePlayUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-5 py-2.5 rounded-full border border-ink text-sm hover:bg-ink hover:text-paper transition-colors"
+                  >
+                    Get it on Google Play
+                  </a>
+                )}
+              </div>
+              <ProductLegalLinks
+                app={activeApp}
+                navigate={
+                  navigate
+                    ? (route, anchor) => {
+                        setActiveApp(null);
+                        navigate(route, anchor);
+                      }
+                    : undefined
+                }
               />
-            )}
-
-            <ul className="mt-6 space-y-2 text-[15px]">
-              {activeApp.highlights.map((hl) => (
-                <li key={hl} className="flex gap-3">
-                  <span className="text-accent">—</span>
-                  <span>{hl}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              {activeApp.appStoreUrl && (
-                <a
-                  href={activeApp.appStoreUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-5 py-2.5 rounded-full bg-ink text-paper text-sm hover:bg-accent transition-colors"
-                >
-                  App Store
-                </a>
-              )}
-              {activeApp.googlePlayUrl && (
-                <a
-                  href={activeApp.googlePlayUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-5 py-2.5 rounded-full border border-ink text-sm hover:bg-ink hover:text-paper transition-colors"
-                >
-                  Get it on Google Play
-                </a>
-              )}
-            </div>
-            <ProductLegalLinks app={activeApp} />
             </motion.div>
           </motion.div>
         )}

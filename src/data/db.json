@@ -63,12 +63,14 @@
       "tagline": "Control your LG Smart TV from your phone over Wi-Fi — fast, simple and without extra hardware.",
       "category": "Tools",
       "downloads": "1,000+",
-      "platforms": ["Android"],
+      "platforms": [
+        "Android"
+      ],
       "accentColor": "#ef174f",
       "isFlagship": true,
-      "icon": "/apps/tv-remote/icon.webp",
-      "coverImage": "/apps/tv-remote/cover-feature.webp",
-      "screenshot": "/apps/tv-remote/cover.webp",
+      "icon": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/tv-remote/icon.webp",
+      "coverImage": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/tv-remote/cover-feature.webp",
+      "screenshot": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/tv-remote/cover.webp",
       "description": "TV Remote turns your Android phone into a convenient remote for LG Smart TVs running webOS. Pair the phone and TV on the same Wi-Fi network, then reconnect quickly whenever you need it.",
       "highlights": [
         "Find and pair with compatible TVs on the same Wi-Fi network",
@@ -86,12 +88,14 @@
       "tagline": "Understand followers, unfollowers, engagement and audience trends for your own Instagram account.",
       "category": "Social",
       "downloads": "50+",
-      "platforms": ["Android"],
+      "platforms": [
+        "Android"
+      ],
       "accentColor": "#e9198f",
       "isFlagship": false,
-      "icon": "/apps/reports-unfollowers-followers/icon.webp",
-      "coverImage": "/apps/reports-unfollowers-followers/cover.png",
-      "screenshot": "/apps/reports-unfollowers-followers/screenshot.png",
+      "icon": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/reports-unfollowers-followers/icon.webp",
+      "coverImage": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/reports-unfollowers-followers/cover.png",
+      "screenshot": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/reports-unfollowers-followers/screenshot.png",
       "description": "Reports Unfollowers Followers helps you understand activity on your own Instagram account. Compare refreshes to see recent follower changes, explore engagement insights and follow audience trends over time.",
       "highlights": [
         "View followers, following, mutual connections and accounts that do not follow you back",
@@ -108,12 +112,15 @@
       "name": "Star Finder: Constellation Map",
       "tagline": "Explore the night sky, find constellations and plan your next stargazing session.",
       "category": "Education",
-      "platforms": ["iPhone", "iPad"],
+      "platforms": [
+        "iPhone",
+        "iPad"
+      ],
       "accentColor": "#308b84",
       "isFlagship": false,
-      "icon": "/apps/star-finder/icon.webp",
-      "coverImage": "/apps/star-finder/cover.webp",
-      "screenshot": "/apps/star-finder/preview.webp",
+      "icon": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/star-finder/icon.webp",
+      "coverImage": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/star-finder/cover.webp",
+      "screenshot": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/star-finder/preview.webp",
       "description": "Star Finder is a sky atlas and observation planner. Explore a sky chart for your location, overlay it on your camera view and record what you spot in your field journal.",
       "highlights": [
         "Identify stars, planets and all 88 constellations",
@@ -130,12 +137,15 @@
       "name": "Conduit Bending: EMT Pipe Calc",
       "tagline": "Plan conduit bends, compare clearances and calculate bend marks in the field.",
       "category": "Utilities",
-      "platforms": ["iPhone", "iPad"],
+      "platforms": [
+        "iPhone",
+        "iPad"
+      ],
       "accentColor": "#ed8a3a",
       "isFlagship": false,
-      "icon": "/apps/conduit-bending/icon.webp",
-      "coverImage": "/apps/conduit-bending/cover.webp",
-      "screenshot": "/apps/conduit-bending/preview.webp",
+      "icon": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/conduit-bending/icon.webp",
+      "coverImage": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/conduit-bending/cover.webp",
+      "screenshot": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/conduit-bending/preview.webp",
       "description": "Turn field measurements into bend marks, check whether your layout clears an obstacle, and consult electrical reference tables. The calculators work offline.",
       "highlights": [
         "Compare bend angles and clearance around obstacles",
@@ -152,12 +162,15 @@
       "name": "Yestero: Film & Digicam Camera",
       "tagline": "Shoot with vintage film and digital camera styles, then develop and share your rolls.",
       "category": "Photo & Video",
-      "platforms": ["iPhone", "iPad"],
+      "platforms": [
+        "iPhone",
+        "iPad"
+      ],
       "accentColor": "#ce8542",
       "isFlagship": false,
-      "icon": "/apps/yestero/icon.webp",
-      "coverImage": "/apps/yestero/cover.webp",
-      "screenshot": "/apps/yestero/preview.webp",
+      "icon": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/yestero/icon.webp",
+      "coverImage": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/yestero/cover.webp",
+      "screenshot": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/yestero/preview.webp",
       "description": "Yestero brings film-inspired and early digital camera controls to your iPhone or iPad. Explore guided photo stories, experiment with different camera bodies and restyle photos with on-device processing.",
       "highlights": [
         "Choose from film, CCD and other vintage camera styles",
@@ -175,11 +188,13 @@
       "tagline": "Manage compatible Bluetooth speakers and play music from your Android device.",
       "category": "Tools",
       "downloads": "10+",
-      "platforms": ["Android"],
+      "platforms": [
+        "Android"
+      ],
       "accentColor": "#7653db",
       "isFlagship": false,
-      "icon": "/apps/setup-speaker/icon.webp",
-      "coverImage": "/apps/setup-speaker/cover.webp",
+      "icon": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/setup-speaker/icon.webp",
+      "coverImage": "https://pub-5da66ff721864333b6dae3fbb30a8973.r2.dev/apps/setup-speaker/cover.webp",
       "description": "SetupSpeaker combines Bluetooth speaker controls, music playback and audio tools. Browse music on Audius or listen to tracks stored on your device.",
       "highlights": [
         "Connect to and manage compatible Bluetooth speakers",

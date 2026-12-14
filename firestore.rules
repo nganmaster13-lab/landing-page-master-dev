@@ -1,0 +1,37 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email in [
+          'nganmaster13@gmail.com'
+        ];
+    }
+
+    match /site/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /apps/{appId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /app_legal_groups/{groupId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /studio_legal/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

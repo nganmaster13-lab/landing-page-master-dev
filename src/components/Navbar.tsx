@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { PageRoute } from '../types';
-import db from '../data/db.json';
-import { appsSection } from '../config';
 import { Menu, X } from 'lucide-react';
+import { appsSection } from '../config';
+import { useSiteData } from '../context/SiteDataContext';
+import type { PageRoute } from '../types';
 
 interface NavbarProps {
   isAppDocument: boolean;
-  navigate: (route: PageRoute) => void;
+  navigate: (route: PageRoute, anchor?: string) => void;
   scrollToSection: (id: string) => void;
 }
 
@@ -18,6 +18,8 @@ const sections = [
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ isAppDocument, navigate, scrollToSection }) => {
+  const { siteData } = useSiteData();
+  const { company, brandLogoUrl } = siteData.settings;
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -52,16 +54,17 @@ export const Navbar: React.FC<NavbarProps> = ({ isAppDocument, navigate, scrollT
             navigate('/');
           }}
           className="inline-flex items-center gap-2.5 font-serif text-2xl leading-none tracking-tight"
-          aria-label={`${db.company.name} home`}
+          aria-label={`${company.name} home`}
           whileHover={reduceMotion ? undefined : { scale: 1.02 }}
           whileTap={reduceMotion ? undefined : { scale: 0.98 }}
         >
           <img
-            src="/brand/master-dev-mark.png"
+            src={brandLogoUrl || '/brand/master-dev-mark.png'}
             alt=""
+            referrerPolicy="no-referrer"
             className="h-9 w-9 object-contain"
           />
-          <span>{db.company.name}</span>
+          <span>{company.name}</span>
         </motion.a>
 
         <nav className="hidden md:flex items-center gap-8 text-[15px]">

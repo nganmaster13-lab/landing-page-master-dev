@@ -1,6 +1,6 @@
-import type { AppDocumentPage, LegalDocument } from '../types';
+import type { StoredAppDocumentPage, StoredAppLegalGroup, StoredLegalDocument } from '../../types';
 
-export const yesteroSupportDocument: LegalDocument = {
+export const yesteroSupportDocument: StoredLegalDocument = {
   company: 'Master Dev',
   contactEmail: 'nganmaster13@gmail.com',
   introduction:
@@ -35,7 +35,7 @@ export const yesteroSupportDocument: LegalDocument = {
   ],
 };
 
-export const yesteroTermsDocument: LegalDocument = {
+export const yesteroTermsDocument: StoredLegalDocument = {
   effectiveDate: 'November 24, 2026',
   company: 'Master Dev',
   contactEmail: 'nganmaster13@gmail.com',
@@ -148,7 +148,7 @@ export const yesteroTermsDocument: LegalDocument = {
   ],
 };
 
-export const yesteroPolicyDocument: LegalDocument = {
+export const yesteroPolicyDocument: StoredLegalDocument = {
   effectiveDate: 'November 24, 2026',
   company: 'Master Dev',
   contactEmail: 'nganmaster13@gmail.com',
@@ -241,8 +241,18 @@ Yestero does not access your location and does not add location information to y
   ],
 };
 
-export const yesteroPages: AppDocumentPage[] = [
-  { label: 'Support', route: '/yestero/support', title: 'Support', document: yesteroSupportDocument },
-  { label: 'Privacy', route: '/yestero/policy', title: 'Privacy Policy', document: yesteroPolicyDocument },
-  { label: 'Terms', route: '/yestero/terms', title: 'Terms of Use', document: yesteroTermsDocument },
+export const yesteroPages: StoredAppDocumentPage[] = [
+  { id: 'support', label: 'Support', route: '/yestero/support', title: 'Support', document: yesteroSupportDocument },
+  { id: 'policy', label: 'Privacy', route: '/yestero/policy', title: 'Privacy Policy', document: yesteroPolicyDocument },
+  { id: 'terms', label: 'Terms', route: '/yestero/terms', title: 'Terms of Use', document: yesteroTermsDocument },
 ];
+
+export const yesteroLegalGroup: StoredAppLegalGroup = {
+  id: 'yestero',
+  appId: 'yestero',
+  appName: 'Yestero',
+  slug: 'yestero',
+  order: 0,
+  published: true,
+  pages: yesteroPages,
+};
