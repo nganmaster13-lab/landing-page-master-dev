@@ -20,6 +20,7 @@ import {
 } from '../src/components/admin/jsonImport';
 import { SiteDataPreviewProvider } from '../src/context/SiteDataContext';
 import { defaultSiteData } from '../src/data/defaultSiteData';
+import { mergeCollectionWithDefaults } from '../src/lib/firestoreStore';
 
 test('computeLineDiff and computeAppDiff report added, removed, and modified changes accurately', () => {
   const lineDiff = computeLineDiff('Line 1\nLine 2\nLine 3', 'Line 1\nLine 2 edited\nLine 3\nLine 4');
@@ -245,4 +246,39 @@ test('buildPreviewSiteData forces draft visibility only in preview copy and SSR 
 
   assert.ok(html.includes('Draft Preview App'));
   assert.ok(html.includes('sticky top-0 z-30'));
+});
+
+test('mergeCollectionWithDefaults preserves unseeded default groups when Firestore has only partial docs', () => {
+  const originalPotto = defaultSiteData.appLegalGroups.find((g) => g.id === 'potto')!;
+  const updatedPotto = {
+    ...originalPotto,
+    appId: 'healthy-food-menu',
+    appName: 'Healthy Food Menu',
+    slug: 'healthy-food-menu',
+  };
+
+  // Unseeded state (settings.seeded is false): keeps all other defaults while overriding matching doc
+  const mergedUnseeded = mergeCollectionWithDefaults(
+    defaultSiteData.appLegalGroups,
+    [updatedPotto],
+    false
+  );
+  assert.equal(mergedUnseeded.length, defaultSiteData.appLegalGroups.length);
+  assert.equal(
+    mergedUnseeded.find((g) => g.id === 'potto')?.appName,
+    'Healthy Food Menu'
+  );
+  assert.ok(mergedUnseeded.some((g) => g.id === 'star-finder'));
+  assert.ok(mergedUnseeded.some((g) => g.id === 'yestero'));
+  assert.ok(mergedUnseeded.some((g) => g.id === 'conduit-bending'));
+  assert.ok(mergedUnseeded.some((g) => g.id === 'setup-speaker'));
+
+  // Seeded state (settings.seeded is true): Firestore is authoritative so deletions take effect
+  const mergedSeeded = mergeCollectionWithDefaults(
+    defaultSiteData.appLegalGroups,
+    [updatedPotto],
+    true
+  );
+  assert.equal(mergedSeeded.length, 1);
+  assert.equal(mergedSeeded[0].appName, 'Healthy Food Menu');
 });

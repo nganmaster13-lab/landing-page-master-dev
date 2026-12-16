@@ -18,7 +18,7 @@ export const Footer: React.FC<FooterProps> = ({
   navigate,
   scrollToSection,
 }) => {
-  const { siteData, publishedApps, appLegalDirectory } = useSiteData();
+  const { siteData, publishedApps, appLegalDirectory, isLoadingRemote } = useSiteData();
   const { company, brandLogoUrl } = siteData.settings;
   const year = new Date().getFullYear();
 
@@ -32,7 +32,9 @@ export const Footer: React.FC<FooterProps> = ({
         route,
         label: `${appDocuments.appName} ${title}`,
       }))
-    : studioLinks.filter(({ route }) => !showAppDirectory || route !== '/child-safety-standards');
+    : isLoadingRemote
+      ? []
+      : studioLinks.filter(({ route }) => !showAppDirectory || route !== '/child-safety-standards');
 
   const nav = (e: React.MouseEvent, route: PageRoute) => {
     e.preventDefault();
@@ -77,32 +79,33 @@ export const Footer: React.FC<FooterProps> = ({
             {appsSection.label}
           </a>
           <ul className="mt-3 space-y-2">
-            {publishedApps.flatMap((app) => [
-              app.googlePlayUrl ? (
-                <li key={`${app.id}-google-play`}>
-                  <a
-                    href={app.googlePlayUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={linkClass}
-                  >
-                    {app.name} on Google Play
-                  </a>
-                </li>
-              ) : null,
-              app.appStoreUrl ? (
-                <li key={`${app.id}-app-store`}>
-                  <a
-                    href={app.appStoreUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={linkClass}
-                  >
-                    {app.name} on App Store
-                  </a>
-                </li>
-              ) : null,
-            ])}
+            {!isLoadingRemote &&
+              publishedApps.flatMap((app) => [
+                app.googlePlayUrl ? (
+                  <li key={`${app.id}-google-play`}>
+                    <a
+                      href={app.googlePlayUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={linkClass}
+                    >
+                      {app.name} on Google Play
+                    </a>
+                  </li>
+                ) : null,
+                app.appStoreUrl ? (
+                  <li key={`${app.id}-app-store`}>
+                    <a
+                      href={app.appStoreUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={linkClass}
+                    >
+                      {app.name} on App Store
+                    </a>
+                  </li>
+                ) : null,
+              ])}
           </ul>
         </div>
 
@@ -122,7 +125,23 @@ export const Footer: React.FC<FooterProps> = ({
         </ul>
       </Reveal>
 
-      {showAppDirectory && appLegalDirectory.length > 0 && (
+      {showAppDirectory && isLoadingRemote && (
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 pb-10" aria-busy="true">
+          <div className="border-t border-line pt-8 space-y-4">
+            <div className="h-4 w-40 rounded bg-paper-2 animate-pulse" />
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="space-y-2">
+                  <div className="h-4 w-32 rounded bg-paper-2 animate-pulse" />
+                  <div className="h-3.5 w-48 rounded bg-paper-2 animate-pulse" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showAppDirectory && !isLoadingRemote && appLegalDirectory.length > 0 && (
         <nav aria-label="App legal and support" className="max-w-6xl mx-auto px-5 sm:px-8 pb-10">
           <div className="border-t border-line pt-8">
             <h2 className="mb-5 text-base font-medium text-ink">App legal &amp; support</h2>

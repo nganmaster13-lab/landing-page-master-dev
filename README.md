@@ -10,7 +10,7 @@ Prerequisites: Node.js 22+
 ```bash
 npm install
 npm run dev      # http://localhost:3000 (Admin at /admin)
-npm run build    # production build in dist/ + prerendered static legal routes
+npm run build    # production SPA build in dist/ (legal & app content loads live from Firestore)
 npm test         # run automated unit/integration tests
 ```
 

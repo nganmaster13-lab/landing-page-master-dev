@@ -230,7 +230,7 @@ interface ProductSectionProps {
 }
 
 export const ProductSection: React.FC<ProductSectionProps> = ({ navigate }) => {
-  const { publishedApps } = useSiteData();
+  const { publishedApps, isLoadingRemote } = useSiteData();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeApp, setActiveApp] = useState<AppProduct | null>(null);
   const reduceMotion = useReducedMotion();
@@ -306,24 +306,42 @@ export const ProductSection: React.FC<ProductSectionProps> = ({ navigate }) => {
           )}
         </motion.div>
 
-        <motion.div
-          layout
-          className={`grid grid-cols-1 gap-x-10 gap-y-16 ${
-            publishedApps.length > 1 ? 'md:grid-cols-2' : 'max-w-4xl'
-          }`}
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredProducts.map((app, index) => (
-              <AppCard
-                key={app.id}
-                app={app}
-                index={index}
-                onOpenDetail={setActiveApp}
-                navigate={navigate}
-              />
+        {isLoadingRemote ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-16" aria-busy="true">
+            {[0, 1, 2, 3].map((item) => (
+              <div key={item} className="space-y-4">
+                <div className="w-full aspect-[2/1] rounded-lg bg-paper-2 animate-pulse" />
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-[12px] bg-paper-2 animate-pulse shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-5 w-40 rounded bg-paper-2 animate-pulse" />
+                    <div className="h-3.5 w-28 rounded bg-paper-2 animate-pulse" />
+                  </div>
+                </div>
+                <div className="h-4 w-5/6 rounded bg-paper-2 animate-pulse" />
+              </div>
             ))}
-          </AnimatePresence>
-        </motion.div>
+          </div>
+        ) : (
+          <motion.div
+            layout
+            className={`grid grid-cols-1 gap-x-10 gap-y-16 ${
+              publishedApps.length > 1 ? 'md:grid-cols-2' : 'max-w-4xl'
+            }`}
+          >
+            <AnimatePresence mode="popLayout">
+              {filteredProducts.map((app, index) => (
+                <AppCard
+                  key={app.id}
+                  app={app}
+                  index={index}
+                  onOpenDetail={setActiveApp}
+                  navigate={navigate}
+                />
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        )}
       </div>
 
       <AnimatePresence>

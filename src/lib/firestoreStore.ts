@@ -54,6 +54,23 @@ function requireDb(db?: Firestore | null): Firestore {
   return resolved;
 }
 
+export function mergeCollectionWithDefaults<
+  T extends { id: string; order?: number },
+>(defaults: T[], remote: T[], isSeeded: boolean): T[] {
+  if (isSeeded) {
+    return [...remote].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  }
+
+  const byId = new Map<string, T>();
+  for (const item of defaults) {
+    byId.set(item.id, structuredClone(item));
+  }
+  for (const item of remote) {
+    byId.set(item.id, item);
+  }
+  return Array.from(byId.values()).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
 export async function fetchSiteDataFromFirestore(
   db?: Firestore | null
 ): Promise<{ data: SiteData; isEmpty: boolean }> {
@@ -85,26 +102,28 @@ export async function fetchSiteDataFromFirestore(
 
   const isSeeded = Boolean(settings.seeded || settings.initialized);
 
-  const apps =
-    appsSnap.empty && !isSeeded
-      ? structuredClone(defaultSiteData.apps)
-      : appsSnap.docs
-          .map((snap) => ({ ...(snap.data() as StoredAppProduct), id: snap.id }))
-          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const remoteApps = appsSnap.docs.map(
+    (snap) => ({ ...(snap.data() as StoredAppProduct), id: snap.id })
+  );
+  const apps = mergeCollectionWithDefaults(defaultSiteData.apps, remoteApps, isSeeded);
 
-  const appLegalGroups =
-    appLegalSnap.empty && !isSeeded
-      ? structuredClone(defaultSiteData.appLegalGroups)
-      : appLegalSnap.docs
-          .map((snap) => ({ ...(snap.data() as StoredAppLegalGroup), id: snap.id }))
-          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const remoteAppLegal = appLegalSnap.docs.map(
+    (snap) => ({ ...(snap.data() as StoredAppLegalGroup), id: snap.id })
+  );
+  const appLegalGroups = mergeCollectionWithDefaults(
+    defaultSiteData.appLegalGroups,
+    remoteAppLegal,
+    isSeeded
+  );
 
-  const studioLegalPages =
-    studioLegalSnap.empty && !isSeeded
-      ? structuredClone(defaultSiteData.studioLegalPages)
-      : studioLegalSnap.docs
-          .map((snap) => ({ ...(snap.data() as StoredStudioLegalPage), id: snap.id }))
-          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const remoteStudioLegal = studioLegalSnap.docs.map(
+    (snap) => ({ ...(snap.data() as StoredStudioLegalPage), id: snap.id })
+  );
+  const studioLegalPages = mergeCollectionWithDefaults(
+    defaultSiteData.studioLegalPages,
+    remoteStudioLegal,
+    isSeeded
+  );
 
   return {
     data: { settings, apps, appLegalGroups, studioLegalPages },

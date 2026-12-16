@@ -31,7 +31,7 @@ CLI không hỗ trợ bật provider đăng nhập lần đầu, bạn mở link
 Vào **Netlify → Site configuration → Environment variables** và thêm 8 biến public sau (chỉ copy từ `.env.local`):
 
 ```text
-VITE_FIREBASE_API_KEY=AIzaSyBhWl3CMt4wJfEwDozdFGxxYcgE0i-SVec
+VITE_FIREBASE_API_KEY=<copy-tu-file-.env.local-hoac-Firebase-Console>
 VITE_FIREBASE_AUTH_DOMAIN=master-dev-studio.firebaseapp.com
 VITE_FIREBASE_PROJECT_ID=master-dev-studio
 VITE_FIREBASE_STORAGE_BUCKET=master-dev-studio.firebasestorage.app

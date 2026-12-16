@@ -24,9 +24,10 @@ function AppShell({ initialRoute }: { initialRoute: PageRoute }) {
   const canonicalRoute = normalizeRoutePath(currentRoute, aliasRules);
   const isAdminRoute = canonicalRoute === '/admin';
   const legalTarget = !isAdminRoute && canonicalRoute !== '/' ? findLegalTarget(canonicalRoute) : null;
+  const deferLegalRender = !isAdminRoute && canonicalRoute !== '/' && isLoadingRemote;
 
   const appDocuments: AppDocumentGroup | undefined =
-    legalTarget?.kind === 'app'
+    !deferLegalRender && legalTarget?.kind === 'app'
       ? {
           appId: legalTarget.group.appId,
           appName: legalTarget.group.appName,
@@ -37,11 +38,13 @@ function AppShell({ initialRoute }: { initialRoute: PageRoute }) {
   const { company, brandLogoUrl } = siteData.settings;
   const pageTitle = isAdminRoute
     ? `Admin — ${company.name}`
-    : legalTarget?.kind === 'app'
-      ? `${legalTarget.group.appName} ${legalTarget.page.title}`
-      : legalTarget?.kind === 'studio'
-        ? `${legalTarget.page.title} — ${company.name}`
-        : `${company.name} - Mobile App Studio`;
+    : deferLegalRender
+      ? company.name
+      : legalTarget?.kind === 'app'
+        ? `${legalTarget.group.appName} ${legalTarget.page.title}`
+        : legalTarget?.kind === 'studio'
+          ? `${legalTarget.page.title} — ${company.name}`
+          : `${company.name} - Mobile App Studio`;
 
   useEffect(() => {
     const handleLocationChange = () => {
@@ -116,12 +119,12 @@ function AppShell({ initialRoute }: { initialRoute: PageRoute }) {
     );
   }
 
-  const isUnknownRoute = canonicalRoute !== '/' && !legalTarget;
+  const isUnknownRoute = canonicalRoute !== '/' && !deferLegalRender && !legalTarget;
 
   return (
     <div className="min-h-screen bg-paper text-ink flex flex-col">
       <Navbar
-        isAppDocument={legalTarget?.kind === 'app'}
+        isAppDocument={!deferLegalRender && legalTarget?.kind === 'app'}
         navigate={navigate}
         scrollToSection={scrollToSection}
       />
@@ -146,7 +149,37 @@ function AppShell({ initialRoute }: { initialRoute: PageRoute }) {
               </>
             )}
 
-            {legalTarget?.kind === 'studio' && (
+            {deferLegalRender && (
+              <article className="pt-32 pb-24 max-w-6xl mx-auto px-5 sm:px-8" aria-busy="true">
+                <div className="h-4 w-32 rounded bg-paper-2 animate-pulse" />
+                <div className="mt-8 pb-10 border-b border-line space-y-4">
+                  <div className="h-3.5 w-36 rounded bg-paper-2 animate-pulse" />
+                  <div className="h-14 w-2/3 max-w-md rounded bg-paper-2 animate-pulse" />
+                  <div className="h-4 w-48 rounded bg-paper-2 animate-pulse" />
+                </div>
+                <div className="mt-12 grid gap-12 lg:grid-cols-[14rem_minmax(0,1fr)]">
+                  <div className="hidden lg:block space-y-2.5">
+                    <div className="h-3.5 w-32 rounded bg-paper-2 animate-pulse" />
+                    <div className="h-3.5 w-40 rounded bg-paper-2 animate-pulse" />
+                    <div className="h-3.5 w-28 rounded bg-paper-2 animate-pulse" />
+                    <div className="h-3.5 w-36 rounded bg-paper-2 animate-pulse" />
+                  </div>
+                  <div className="max-w-2xl space-y-4">
+                    <div className="h-5 w-full rounded bg-paper-2 animate-pulse" />
+                    <div className="h-5 w-5/6 rounded bg-paper-2 animate-pulse" />
+                    <div className="h-5 w-3/4 rounded bg-paper-2 animate-pulse" />
+                    <div className="pt-6 space-y-3">
+                      <div className="h-6 w-48 rounded bg-paper-2 animate-pulse" />
+                      <div className="h-4 w-full rounded bg-paper-2 animate-pulse" />
+                      <div className="h-4 w-11/12 rounded bg-paper-2 animate-pulse" />
+                      <div className="h-4 w-4/5 rounded bg-paper-2 animate-pulse" />
+                    </div>
+                  </div>
+                </div>
+              </article>
+            )}
+
+            {!deferLegalRender && legalTarget?.kind === 'studio' && (
               <LegalPage
                 title={legalTarget.page.title}
                 document={legalTarget.page.document}
@@ -154,7 +187,7 @@ function AppShell({ initialRoute }: { initialRoute: PageRoute }) {
               />
             )}
 
-            {legalTarget?.kind === 'app' && (
+            {!deferLegalRender && legalTarget?.kind === 'app' && (
               <LegalPage
                 title={legalTarget.page.title}
                 eyebrow={legalTarget.group.appName}
@@ -167,31 +200,22 @@ function AppShell({ initialRoute }: { initialRoute: PageRoute }) {
 
             {isUnknownRoute && (
               <section className="pt-36 pb-28 max-w-3xl mx-auto px-5 sm:px-8">
-                {isLoadingRemote ? (
-                  <div className="space-y-4">
-                    <div className="h-5 w-32 rounded bg-paper-2 animate-pulse" />
-                    <div className="h-14 w-2/3 rounded bg-paper-2 animate-pulse" />
-                    <div className="h-4 w-full rounded bg-paper-2 animate-pulse mt-8" />
-                    <div className="h-4 w-5/6 rounded bg-paper-2 animate-pulse" />
-                  </div>
-                ) : (
-                  <div>
-                    <p className="text-sm uppercase tracking-[0.18em] text-accent font-medium">404</p>
-                    <h1 className="font-serif text-5xl sm:text-6xl tracking-tight mt-3">
-                      Page not found
-                    </h1>
-                    <p className="text-muted mt-4 leading-relaxed">
-                      The page <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-sm text-ink">{canonicalRoute}</code> does not exist or has not been published yet.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => navigate('/')}
-                      className="mt-8 px-6 py-2.5 rounded-full bg-ink text-paper text-sm hover:bg-accent transition-colors"
-                    >
-                      Back to {company.name}
-                    </button>
-                  </div>
-                )}
+                <div>
+                  <p className="text-sm uppercase tracking-[0.18em] text-accent font-medium">404</p>
+                  <h1 className="font-serif text-5xl sm:text-6xl tracking-tight mt-3">
+                    Page not found
+                  </h1>
+                  <p className="text-muted mt-4 leading-relaxed">
+                    The page <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-sm text-ink">{canonicalRoute}</code> does not exist or has not been published yet.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/')}
+                    className="mt-8 px-6 py-2.5 rounded-full bg-ink text-paper text-sm hover:bg-accent transition-colors"
+                  >
+                    Back to {company.name}
+                  </button>
+                </div>
               </section>
             )}
           </motion.div>

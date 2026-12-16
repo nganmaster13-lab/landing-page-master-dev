@@ -208,9 +208,22 @@ export default function AdminPage({ navigate }: AdminPageProps) {
     throw err;
   };
 
+  const ensureFirestoreSeeded = async (): Promise<SiteSettings> => {
+    if (demoMode || siteData.settings.seeded || siteData.settings.initialized) {
+      return siteData.settings;
+    }
+    await seedSiteDataToFirestore({ overwrite: false });
+    return {
+      ...siteData.settings,
+      initialized: true,
+      seeded: true,
+    };
+  };
+
   // Data handlers (Firestore or Local Demo)
   const handleSaveApp = async (app: StoredAppProduct) => {
     try {
+      const nextSettings = await ensureFirestoreSeeded();
       if (!demoMode) {
         await saveAppProduct(app);
       }
@@ -218,7 +231,7 @@ export default function AdminPage({ navigate }: AdminPageProps) {
       const nextApps = exists
         ? siteData.apps.map((a) => (a.id === app.id ? app : a))
         : [...siteData.apps, app];
-      setSiteDataOptimistic({ ...siteData, apps: nextApps });
+      setSiteDataOptimistic({ ...siteData, settings: nextSettings, apps: nextApps });
       notify(`Đã lưu ứng dụng "${app.name}".`);
     } catch (err) {
       persistError(err, 'Không thể lưu ứng dụng.');
@@ -227,11 +240,12 @@ export default function AdminPage({ navigate }: AdminPageProps) {
 
   const handleDeleteApp = async (appId: string) => {
     try {
+      const nextSettings = await ensureFirestoreSeeded();
       if (!demoMode) {
         await deleteAppProduct(appId);
       }
       const nextApps = siteData.apps.filter((a) => a.id !== appId);
-      setSiteDataOptimistic({ ...siteData, apps: nextApps });
+      setSiteDataOptimistic({ ...siteData, settings: nextSettings, apps: nextApps });
       notify('Đã xóa ứng dụng.');
     } catch (err) {
       persistError(err, 'Không thể xóa ứng dụng.');
@@ -240,10 +254,11 @@ export default function AdminPage({ navigate }: AdminPageProps) {
 
   const handleReorderApps = async (reordered: StoredAppProduct[]) => {
     try {
+      const nextSettings = await ensureFirestoreSeeded();
       if (!demoMode) {
         await saveAppOrderBatch(reordered);
       }
-      setSiteDataOptimistic({ ...siteData, apps: reordered });
+      setSiteDataOptimistic({ ...siteData, settings: nextSettings, apps: reordered });
       notify('Đã cập nhật thứ tự ứng dụng.');
     } catch (err) {
       persistError(err, 'Không thể cập nhật thứ tự.');
@@ -252,6 +267,7 @@ export default function AdminPage({ navigate }: AdminPageProps) {
 
   const handleSaveAppLegalGroup = async (group: StoredAppLegalGroup) => {
     try {
+      const nextSettings = await ensureFirestoreSeeded();
       if (!demoMode) {
         await saveAppLegalGroup(group);
       }
@@ -259,7 +275,11 @@ export default function AdminPage({ navigate }: AdminPageProps) {
       const nextGroups = exists
         ? siteData.appLegalGroups.map((g) => (g.id === group.id ? group : g))
         : [...siteData.appLegalGroups, group];
-      setSiteDataOptimistic({ ...siteData, appLegalGroups: nextGroups });
+      setSiteDataOptimistic({
+        ...siteData,
+        settings: nextSettings,
+        appLegalGroups: nextGroups,
+      });
       notify(`Đã lưu bộ Legal cho "${group.appName}".`);
     } catch (err) {
       persistError(err, 'Không thể lưu bộ Legal.');
@@ -268,11 +288,16 @@ export default function AdminPage({ navigate }: AdminPageProps) {
 
   const handleDeleteAppLegalGroup = async (groupId: string) => {
     try {
+      const nextSettings = await ensureFirestoreSeeded();
       if (!demoMode) {
         await deleteAppLegalGroup(groupId);
       }
       const nextGroups = siteData.appLegalGroups.filter((g) => g.id !== groupId);
-      setSiteDataOptimistic({ ...siteData, appLegalGroups: nextGroups });
+      setSiteDataOptimistic({
+        ...siteData,
+        settings: nextSettings,
+        appLegalGroups: nextGroups,
+      });
       notify('Đã xóa bộ Legal.');
     } catch (err) {
       persistError(err, 'Không thể xóa bộ Legal.');
@@ -281,6 +306,7 @@ export default function AdminPage({ navigate }: AdminPageProps) {
 
   const handleSaveStudioLegalPage = async (page: StoredStudioLegalPage) => {
     try {
+      const nextSettings = await ensureFirestoreSeeded();
       if (!demoMode) {
         await saveStudioLegalPage(page);
       }
@@ -288,7 +314,11 @@ export default function AdminPage({ navigate }: AdminPageProps) {
       const nextPages = exists
         ? siteData.studioLegalPages.map((p) => (p.id === page.id ? page : p))
         : [...siteData.studioLegalPages, page];
-      setSiteDataOptimistic({ ...siteData, studioLegalPages: nextPages });
+      setSiteDataOptimistic({
+        ...siteData,
+        settings: nextSettings,
+        studioLegalPages: nextPages,
+      });
       notify(`Đã lưu trang "${page.title}".`);
     } catch (err) {
       persistError(err, 'Không thể lưu trang pháp lý Studio.');
@@ -297,11 +327,16 @@ export default function AdminPage({ navigate }: AdminPageProps) {
 
   const handleDeleteStudioLegalPage = async (pageId: string) => {
     try {
+      const nextSettings = await ensureFirestoreSeeded();
       if (!demoMode) {
         await deleteStudioLegalPage(pageId);
       }
       const nextPages = siteData.studioLegalPages.filter((p) => p.id !== pageId);
-      setSiteDataOptimistic({ ...siteData, studioLegalPages: nextPages });
+      setSiteDataOptimistic({
+        ...siteData,
+        settings: nextSettings,
+        studioLegalPages: nextPages,
+      });
       notify('Đã xóa trang pháp lý Studio.');
     } catch (err) {
       persistError(err, 'Không thể xóa trang pháp lý Studio.');
@@ -374,6 +409,7 @@ export default function AdminPage({ navigate }: AdminPageProps) {
     studioLegalPage?: StoredStudioLegalPage;
   }) => {
     try {
+      const nextSettings = await ensureFirestoreSeeded();
       let nextApps = siteData.apps;
       let nextGroups = siteData.appLegalGroups;
       let nextStudioPages = siteData.studioLegalPages;
@@ -412,6 +448,7 @@ export default function AdminPage({ navigate }: AdminPageProps) {
 
       setSiteDataOptimistic({
         ...siteData,
+        settings: nextSettings,
         apps: nextApps,
         appLegalGroups: nextGroups,
         studioLegalPages: nextStudioPages,
