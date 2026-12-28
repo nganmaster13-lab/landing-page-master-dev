@@ -1,0 +1,44 @@
+{
+ "format": 1,
+ "packs": [
+  {
+   "id": "lunar",
+   "version": 2,
+   "format": 1,
+   "url": "lunar-2.zip",
+   "size": 2719320,
+   "sha256": "5e48a668f35ed3465043bbc49d820175ca883b2935ff35cb360f0f5637eff864",
+   "ask": true,
+   "from": "2027-01-18",
+   "to": "2027-02-21"
+  }
+ ],
+ "off": [],
+ "ads": {
+  "rewarded": true,
+  "interstitial": true,
+  "firstLevel": 9,
+  "everyWins": 3,
+  "minGap": 150,
+  "androidRewarded": {
+   "high": "",
+   "medium": "",
+   "all": ""
+  },
+  "androidInterstitial": {
+   "high": "",
+   "medium": "",
+   "all": ""
+  },
+  "iosRewarded": {
+   "high": "",
+   "medium": "",
+   "all": ""
+  },
+  "iosInterstitial": {
+   "high": "",
+   "medium": "",
+   "all": ""
+  }
+ }
+}
