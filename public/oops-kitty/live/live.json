@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "ads": {
+    "rewarded": true,
+    "interstitial": false,
+    "firstLevel": 12,
+    "everyWins": 4,
+    "minGap": 180,
+    "iosRewarded": { "high": "", "medium": "", "all": "" },
+    "iosInterstitial": { "high": "", "medium": "", "all": "" }
+  }
+}
